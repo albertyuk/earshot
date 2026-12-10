@@ -3,7 +3,8 @@
 // It does these things and nothing else:
 //   POST /v1/check     is the passcode right?
 //   POST /v1/messages  forwards a question to Anthropic (only the models and sizes allowed below) and streams the answer back
-//   POST /v1/course-key  gives the key that opens the encrypted course file published with the site
+//   GET  /v1/course-pubkey  the public key used to lock a course file for this server (it opens nothing)
+//   POST /v1/course-key  unlocks the key of the encrypted course file published with the site
 //   POST /v1/ticket    hands out a one-minute ticket for listening
 //   GET  /v1/listen    (WebSocket) forwards the microphone audio to Deepgram for transcription, given a valid ticket
 //
@@ -12,7 +13,8 @@
 //   DEEPGRAM_KEY    secret   your Deepgram API key
 //   PASSCODE        secret   the passcode you give your classmates (change it to cut everyone off)
 //   ALLOWED_ORIGIN  text     the address of the site, for example https://yourname.github.io  (several: separate with commas)
-//   MATERIAL_KEY    secret   optional; the key for the encrypted course file (course.bin) published with the site
+//   MATERIAL_KEY    secret   optional; any long random text. Sets this server's course-file key apart from the API keys,
+//                            so that changing an API key later does not lock the published course file
 //   MODELS          text     optional; models people may use, comma separated. Default: claude-haiku-5-5
 
 const MAX_BODY_BYTES = 120000;      // a searched question is about 25 KB; this stops the whole-course mode and abuse
@@ -41,6 +43,25 @@ async function same(a, b) {
 function sentPasscode(request) {
   const raw = request.headers.get('x-earshot-pass') || '';
   try { return decodeURIComponent(raw); } catch (e) { return raw; }
+}
+const COURSE_WRAP_INFO = 'earshot course wrap v1';
+const b64 = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+function unb64(text) {
+  try { return Uint8Array.from(atob(String(text).replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)); } catch (e) { return null; }
+}
+// This server's private key for course files. It is never stored: it is worked out from secrets the server already holds
+// (MATERIAL_KEY if set, otherwise the two API keys), so it stays the same for as long as those do.
+const P256_PKCS8 = Uint8Array.from('3041020100301306072a8648ce3d020106082a8648ce3d030107042730250201010420'.match(/../g), (h) => parseInt(h, 16));
+async function coursePrivateKey(env) {
+  const secret = env.MATERIAL_KEY ? String(env.MATERIAL_KEY) : env.ANTHROPIC_KEY + '\n' + env.DEEPGRAM_KEY;
+  const mac = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  for (let n = 1; n <= 4; n++) {   // a 32-byte value is a valid key except with negligible odds; if not, take the next
+    const d = new Uint8Array(await crypto.subtle.sign('HMAC', mac, new TextEncoder().encode('earshot course key ' + n)));
+    const der = new Uint8Array(P256_PKCS8.length + 32);
+    der.set(P256_PKCS8); der.set(d, P256_PKCS8.length);
+    try { return await crypto.subtle.importKey('pkcs8', der, { name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']); } catch (e) { /* try the next */ }
+  }
+  throw new Error('no course key');
 }
 async function sign(env, expires) {
   const key = await crypto.subtle.importKey('raw', new TextEncoder().encode('ticket:' + env.PASSCODE), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
@@ -87,6 +108,12 @@ export default {
       return fetch(target.toString(), { headers });      // the runtime carries the socket; this Worker never sees the audio
     }
 
+    // The public half of the course lock. Whoever publishes a course file locks its key with this; it opens nothing.
+    if (url.pathname === '/v1/course-pubkey' && request.method === 'GET') {
+      const jwk = await crypto.subtle.exportKey('jwk', await coursePrivateKey(env));
+      return new Response(JSON.stringify({ kty: 'EC', crv: 'P-256', x: jwk.x, y: jwk.y }), { headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...cors } });
+    }
+
     if (request.method !== 'POST') return fail(404, 'not_found', 'Nothing here.', cors);
     if (!(await same(sentPasscode(request), env.PASSCODE))) return fail(401, 'bad_passcode', 'The passcode was not accepted.', cors);
 
@@ -94,11 +121,25 @@ export default {
       return new Response(JSON.stringify({ ok: true }), { headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...cors } });
     }
 
-    // The course material sits beside the site as an encrypted file. Its key is given only to people with the passcode.
+    // The course material sits beside the site as an encrypted file. The key that opens it is itself locked to this
+    // server (see coursePrivateKey), so only this server can release it, and it does so only for the passcode.
     if (url.pathname === '/v1/course-key') {
-      if (!env.MATERIAL_KEY) return fail(404, 'no_course', 'This class server has no course key.', cors);
-      return new Response(JSON.stringify({ key: String(env.MATERIAL_KEY).trim() }),
-        { headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...cors } });
+      let lock;
+      try { lock = JSON.parse(await request.text()); } catch (e) { lock = null; }
+      const eph = lock && unb64(lock.eph), iv = lock && unb64(lock.iv), wrapped = lock && unb64(lock.wrapped);
+      if (!eph || eph.length !== 65 || !iv || iv.length !== 12 || !wrapped || wrapped.length !== 48) return fail(400, 'invalid_request_error', 'The course file header is missing or malformed.', cors);
+      try {
+        const mine = await coursePrivateKey(env);
+        const theirs = await crypto.subtle.importKey('raw', eph, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+        const shared = await crypto.subtle.deriveBits({ name: 'ECDH', public: theirs }, mine, 256);
+        const hk = await crypto.subtle.importKey('raw', shared, 'HKDF', false, ['deriveKey']);
+        const wrapKey = await crypto.subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(0), info: new TextEncoder().encode(COURSE_WRAP_INFO) },
+          hk, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+        const key = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, wrapKey, wrapped));
+        return new Response(JSON.stringify({ key: b64(key) }), { headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...cors } });
+      } catch (e) {
+        return fail(422, 'wrong_key', 'This course file was not locked for this class server.', cors);
+      }
     }
 
     if (url.pathname === '/v1/ticket') {

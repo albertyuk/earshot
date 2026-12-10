@@ -1,7 +1,3 @@
 {
-  "proxy": "https://earshot.albert-udon.workers.dev",
-  "course": {
-    "file": "course.bin",
-    "version": "b57f3bfd80f6"
-  }
+  "proxy": "https://earshot.albert-udon.workers.dev"
 }

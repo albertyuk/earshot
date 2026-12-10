@@ -1469,18 +1469,26 @@ html[data-course="auto"] .manual-course { display: none; }
     }).catch(noop).then(function () { fillSettingsForm(); renderEmpty(); rebuildCorpus(); });
   }
 
-  // Encrypted course file: the bytes "ESC1", a 12-byte nonce, then AES-256-GCM ciphertext of the course JSON.
+  // Encrypted course file: "ESC2", then a 125-byte lock that only the class server can open, then a 12-byte nonce and the
+  // AES-256-GCM ciphertext of the course JSON. The page hands the lock to the server with the passcode and gets the key back.
   function b64urlBytes(text) {
     var bin = atob(String(text).replace(/-/g, '+').replace(/_/g, '/'));
     var out = new Uint8Array(bin.length);
     for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
     return out;
   }
-  function decryptCourse(buffer, keyText) {
-    var bytes = new Uint8Array(buffer);
-    if (bytes.length < 32 || bytes[0] !== 69 || bytes[1] !== 83 || bytes[2] !== 67 || bytes[3] !== 49) return Promise.reject(new Error('format'));
+  function bytesB64url(bytes) {
+    var bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function courseLock(bytes) {
+    if (bytes.length < 160 || bytes[0] !== 69 || bytes[1] !== 83 || bytes[2] !== 67 || bytes[3] !== 50) return null;   // "ESC2"
+    return { eph: bytesB64url(bytes.slice(4, 69)), iv: bytesB64url(bytes.slice(69, 81)), wrapped: bytesB64url(bytes.slice(81, 129)) };
+  }
+  function decryptCourse(bytes, keyText) {
     return crypto.subtle.importKey('raw', b64urlBytes(keyText), { name: 'AES-GCM' }, false, ['decrypt']).then(function (key) {
-      return crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes.slice(4, 16) }, key, bytes.slice(16));
+      return crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes.slice(129, 141) }, key, bytes.slice(141));
     }).then(function (plain) { return JSON.parse(new TextDecoder().decode(plain)); });
   }
 
@@ -1496,23 +1504,27 @@ html[data-course="auto"] .manual-course { display: none; }
       courseSync.state = 'failed';
       showBanner('The course lectures could not be loaded: ' + why + ' You can still ask questions; answers will come from general statistics knowledge.');
     };
-    return Promise.all([
-      fetch(shared.course.file + '?v=' + encodeURIComponent(shared.course.version)).then(function (res) { if (!res.ok) throw new Error('file'); return res.arrayBuffer(); }),
-      fetch(shared.url + '/v1/course-key', { method: 'POST', headers: sharedHeaders() }).then(function (res) {
+    return fetch(shared.course.file + '?v=' + encodeURIComponent(shared.course.version)).then(function (res) {
+      if (!res.ok) throw new Error('file');
+      return res.arrayBuffer();
+    }).then(function (buffer) {
+      var bytes = new Uint8Array(buffer), lock = courseLock(bytes);
+      if (!lock) throw new Error('key');
+      return fetch(shared.url + '/v1/course-key', { method: 'POST', headers: sharedHeaders({ 'content-type': 'application/json' }), body: JSON.stringify(lock) }).then(function (res) {
         if (!res.ok) throw new ApiError(res.status, 'key refused');
         return res.json();
-      })
-    ]).then(function (got) {
-      return decryptCourse(got[0], got[1].key).catch(function () { throw new Error('key'); });
+      }).then(function (j) {
+        return decryptCourse(bytes, j.key).catch(function () { throw new Error('key'); });
+      });
     }).then(function (records) {
       if (!isPack(records)) throw new Error('key');
       settings.packVersion = shared.course.version;
       courseSync.state = 'loaded';
       return importPack(records);
     }).catch(function (e) {
+      courseSync.error = String((e && (e.stack || e.message)) || e).slice(0, 300);
       if (e instanceof ApiError && e.status === 401) fail('the passcode was not accepted.');
-      else if (e instanceof ApiError && e.status === 404) fail('the class server has no key for them yet. Tell whoever runs this page.');
-      else if (e && e.message === 'key') fail('the class server\'s key does not open them. Tell whoever runs this page.');
+      else if ((e instanceof ApiError && (e.status === 422 || e.status === 400 || e.status === 404)) || (e && e.message === 'key')) fail('the class server\'s key does not open them. Tell whoever runs this page.');
       else fail('the download did not finish. Reload the page to try again.');
     }).then(function () { courseSync.busy = false; renderMaterial(); });
   }
@@ -2965,7 +2977,7 @@ html[data-course="auto"] .manual-course { display: none; }
       return { listening: L.active, status: statusState(), entries: entries.map(function (e) { return { q: e.q, a: e.a, state: e.state, auto: e.auto, error: e.error || null }; }),
         transcript: transcript.slice(), docs: corpus.docs.map(function (d) { return { name: d.name, chunks: d.chunks.length, chars: d.chars, total: d.total, withText: d.withText, unit: d.unit }; }),
         plan: contextPlan(), chars: corpus.chars, course: courseName(), style: settings.style, shared: shared.url, pack: corpus.packSource || '',
-        passcodeSet: !!settings.passcode, listenAck: !!settings.listenAck, courseAuto: !!shared.course, courseState: courseSync.state, packVersion: settings.packVersion, hosted: host.claude, hostReady: !!host.sample,
+        passcodeSet: !!settings.passcode, listenAck: !!settings.listenAck, courseAuto: !!shared.course, courseState: courseSync.state, courseError: courseSync.error || '', packVersion: settings.packVersion, hosted: host.claude, hostReady: !!host.sample,
         sources: entries.map(function (e) { return e.sources || []; }) };
     }
   };
