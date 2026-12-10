@@ -1,0 +1,2911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F2F6F3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1B332E" media="(prefers-color-scheme: dark)">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Earshot">
+<meta name="application-name" content="Earshot">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAMAAAAKE/YAAAAAq1BMVEUgPDckQjvV3NZXaWX/e20jQTvW3dft8uwbMy70017X3djcwllWaWRZa2VbcGvX3tjbwVisYVZab2pZYDxxU0tdcWzdwllbYjxYYTw6PTf1eGvgcWQ+PjgoNzEmNzFMQzzzd2rccGP6eWvAZ1xdTkYgNTD9emz7emxiTkf+e23Oa18vOjPpdGfRbGBJQjsxOjTrdGiEVEuDVEscMy68ZluZX1SaXlQfNC8dNC/Ox97kAAAACXBIWXMAAAsTAAALEwEAmpwYAAAB8ElEQVR42u3c13aCQBSF4UFHwZhYoum9917f/8nSWDjmRBYCk3DMvy8ZGL+LWSzcOpgoLcZUcTQyoEGDBg0aNGjQoEGDBl146pXlVpz2QA263UrSU4NuOQENGjRo0P8QnZogSBttNCYMuOhpr80wanSiWdOgQYMGDRo0aNCgZwa9MBfGadbVoJthkpoadOgENGjQoMtFi3u5BrS4l2tAi3NA60Cb/EVgXE+6oEkFpDjHY2taVTRrGjRo0KBBgwYNGjRo0KArgXa6oo4atNMVNdWgx75XgwYNGvSvo5fE77weW1P34xsFCsiue7/33ZqWhZZXeWxNy1oe8ioFaxo0aNCgQYMGDVqOyqdeBeiu+HejArScGrR+tGwJFaBlS6gALWcGDRo0aNBK0ekFpKwJSyoggywz52xNK4pmTYMGDRo0aNCgQYNWgZZVryyv5GZ3+eJKuYkyy8w50Z1kptr816H66Mii+X4kPmeQqHur0c/nZJp5anRYgYCuLJoXDIMGPQvo4VAfem13fVMb+uXc2qsjX+gCm93TRp/te54KbqP3sUM/ZfTw+AN9duoJ7WV5XFzaz9ze6FnTD482zsGrGvSdTXKvBX29P0Kf7OhAb+9ZJxtbKtB9O5Y+zx6gQYMGDRo0aNCgQYMGDRo06D9BvwHZF5nN89fgPAAAAABJRU5ErkJggg==">
+<title>Earshot</title>
+<meta name="claude:search" content="Earshot is a study assistant for a statistics course. You dictate or type a question and it answers from the lecture slides loaded into it, naming the lecture and page each answer comes from. It is a phone-first page with a question box at the top, a feed of answers below it, and a list of the lecture files. Similar to a course question-and-answer chatbot or tutor.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&display=swap" media="print" onload="this.media='all'">
+<style>
+/* Design: a graph-paper notebook by day, a blackboard at night. The one loud element is the
+   microphone meter, drawn as a live histogram of loudness; everything else stays quiet. */
+:root {
+  color-scheme: light dark;
+  --paper: #F2F6F3;
+  --grid: #DFE8E3;
+  --raised: #FBFDFB;
+  --ink: #15302A;
+  --muted: #566B63;
+  --line: #C4D2CB;
+  --rec: #BF3528;
+  --mark-bg: #F4D35E;
+  --mark-ink: #15302A;
+  --btn: #15302A;
+  --btn-ink: #F2F6F3;
+  --focus: #1F6FEB;
+  --display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --body: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --dock-h: 68px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #1B332E;
+    --grid: #223E38;
+    --raised: #213B35;
+    --ink: #EDF2EC;
+    --muted: #A3B8B0;
+    --line: #3A5850;
+    --rec: #FF7B6D;
+    --mark-bg: rgba(240, 206, 96, 0.14);
+    --mark-ink: #F4DE8F;
+    --btn: #EDF2EC;
+    --btn-ink: #1B332E;
+    --focus: #8FB8FF;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  color: var(--ink);
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  font: 400 17px/1.5 var(--body);
+}
+h1, h2 { font-family: var(--display); margin: 0; letter-spacing: -0.01em; }
+p { margin: 0; }
+a { color: inherit; text-underline-offset: 3px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* Controls */
+button, .filebtn, select, input, textarea { font: inherit; color: inherit; }
+button, .filebtn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 46px; padding: 0 16px;
+  border: 1.5px solid var(--ink); border-radius: 10px;
+  background: var(--raised);
+  font-family: var(--display); font-weight: 600; font-size: 16px;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+button:disabled { opacity: 0.45; cursor: default; }
+button.primary, .filebtn.primary { background: var(--btn); color: var(--btn-ink); border-color: var(--btn); }
+button.quiet { border-color: transparent; background: transparent; min-height: 40px; padding: 0 8px; text-decoration: underline; text-underline-offset: 3px; font-weight: 500; }
+input[type="text"], input[type="password"], textarea, select {
+  width: 100%; min-height: 46px; padding: 10px 12px;
+  border: 1.5px solid var(--line); border-radius: 10px;
+  background: var(--raised);
+}
+textarea { resize: vertical; line-height: 1.4; }
+label, .steplabel, legend { display: block; font-family: var(--display); font-weight: 600; font-size: 16px; margin: 14px 0 6px; }
+label.check { display: flex; align-items: center; gap: 10px; font-family: var(--body); font-weight: 400; min-height: 44px; }
+label.check input { width: 22px; height: 22px; accent-color: var(--ink); }
+.hint { color: var(--muted); font-size: 15px; line-height: 1.4; margin-top: 6px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+
+/* Header */
+.top {
+  position: sticky; top: 0; z-index: 5;
+  padding: calc(10px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
+  background: var(--paper);
+  border-bottom: 1.5px solid var(--ink);
+}
+.top > * { max-width: calc(44rem - 32px); margin-left: auto; margin-right: auto; }   /* same measure as the answers on a wide screen */
+.top-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+h1 { font-size: 24px; font-weight: 800; }
+.status { display: inline-flex; align-items: center; gap: 8px; font-family: var(--display); font-weight: 700; font-size: 16px; }
+.status .dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--muted); background: transparent; }
+.status[data-state="listening"] { color: var(--rec); }
+.status[data-state="listening"] .dot { background: var(--rec); border-color: var(--rec); animation: pulse 1.4s ease-in-out infinite; }
+.status[data-state="connecting"] .dot { border-color: var(--rec); border-top-color: transparent; animation: spin 0.9s linear infinite; }
+.status[data-state="paused"] .dot, .status[data-state="error"] .dot { border-color: var(--rec); }
+@keyframes pulse { 50% { opacity: 0.35; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* The meter: a histogram of how loud the last ten seconds were, with a tick at the current level. */
+.meter { margin-top: 8px; }
+.bars { display: grid; grid-template-columns: repeat(16, 1fr); gap: 3px; align-items: end; height: 34px; }
+.bars span { display: block; height: 2px; background: var(--line); border-radius: 2px 2px 0 0; transition: height 0.12s linear; }
+.meter[data-on="true"] .bars span { background: var(--ink); }
+.axis { position: relative; height: 8px; border-top: 1.5px solid var(--ink); }
+.tick { position: absolute; top: 0; left: 0; width: 0; height: 0; margin-left: -5px;
+  border-left: 5px solid transparent; border-right: 5px solid transparent; border-bottom: 7px solid var(--rec);
+  transition: left 0.12s linear; opacity: 0; }
+.meter[data-on="true"] .tick { opacity: 1; }
+
+.live { min-height: 2.8em; margin-top: 4px; color: var(--muted); font-size: 15px; line-height: 1.4;
+  display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.live[data-hearing="true"] { color: var(--ink); }
+
+.ask { display: flex; gap: 8px; margin-top: 10px; }
+.ask input { flex: 1; min-width: 0; }
+.course { font-family: var(--display); font-weight: 600; font-size: 16px; color: var(--muted); }
+.tabs { display: flex; gap: 4px; margin-top: 4px; }
+.tabs button { flex: 1; min-height: 42px; padding: 0 8px; border: 0; border-radius: 0; background: transparent; font-size: 15px;
+  border-bottom: 3px solid transparent; }
+.tabs .count { margin-left: 6px; color: var(--muted); font-weight: 500; }
+
+/* Feed */
+main { padding: 14px max(16px, env(safe-area-inset-right)) calc(var(--dock-h) + 28px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  max-width: 44rem; margin: 0 auto; }
+.banner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 14px; margin-bottom: 14px;
+  border: 1.5px solid var(--rec); border-radius: 10px; background: var(--raised); }
+.banner p { flex: 1 1 14rem; }
+.setup { padding: 16px; border: 1.5px solid var(--ink); border-radius: 12px; background: var(--raised); margin-bottom: 18px; }
+.setup h2 { font-size: 20px; }
+.steps { margin: 4px 0 14px; padding-left: 1.4em; }
+.steps li { padding-left: 4px; margin-top: 10px; }
+.steps li::marker { font-family: var(--display); font-weight: 700; }
+.steps label, .steps .steplabel { margin-top: 0; }
+.steps button { margin-top: 8px; }
+.empty { color: var(--muted); max-width: 34rem; }
+
+.entries { list-style: none; margin: 0; padding: 0; }
+.entry { padding: 16px 0 18px; border-bottom: 1.5px solid var(--line); }
+.entry:first-child { padding-top: 2px; }
+.entry .q { font-family: var(--display); font-weight: 600; font-size: 19px; line-height: 1.35; }
+.entry .q mark { background: var(--mark-bg); color: var(--mark-ink); padding: 1px 4px; border-radius: 3px;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.entry .a { margin-top: 10px; overflow-wrap: anywhere; }
+.entry .a p + p, .entry .a ul + p, .entry .a p + ul, .entry .a pre + p, .entry .a p + pre { margin-top: 8px; }
+.entry .a ul { margin: 0; padding-left: 1.2em; list-style: disc; }
+.entry .a li + li { margin-top: 4px; }
+.entry .a code { font-family: var(--mono); font-size: 0.9em; background: var(--grid); padding: 1px 5px; border-radius: 4px; }
+.entry .a pre { margin: 8px 0 0; padding: 10px 12px; background: var(--grid); border-radius: 8px; overflow-x: auto; }
+.entry .a pre code { background: transparent; padding: 0; font-size: 14.5px; line-height: 1.45; }
+.entry .a .cite { color: var(--muted); font-size: 0.92em; white-space: nowrap; border-bottom: 1px dotted var(--muted); }
+.entry .a .wait { color: var(--muted); }
+.entry .a .err { color: var(--rec); }
+.entry .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; margin-top: 8px; color: var(--muted); font-size: 14px; }
+.entry .meta button { min-height: 36px; font-size: 14px; padding: 0 2px; border: 0; background: transparent; color: var(--ink);
+  text-decoration: underline; text-underline-offset: 3px; font-weight: 500; }
+.entry.skipped .q { font-family: var(--body); font-weight: 400; font-size: 16px; color: var(--muted); }
+.entry.skipped .q mark { background: transparent; color: inherit; padding: 0; }
+.entry.skipped .a { display: none; }
+
+/* Dock */
+.dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6;
+  padding: 10px max(16px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  background: var(--paper); border-top: 1.5px solid var(--ink); }
+.dock-row { display: flex; gap: 8px; max-width: 44rem; margin: 0 auto; }
+.dock-row button { flex: 1; padding: 0 10px; }
+#toggle[aria-pressed="true"] { background: var(--rec); border-color: var(--rec); color: #fff; }
+@media (prefers-color-scheme: dark) { #toggle[aria-pressed="true"] { color: #1B332E; } }
+
+/* Sheets */
+.sheet { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; background: var(--paper);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px; }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: calc(10px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left));
+  border-bottom: 1.5px solid var(--ink); background: var(--paper); }
+.sheet-head h2 { font-size: 22px; font-weight: 800; }
+.sheet-body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding: 14px max(16px, env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+.sheet-body > * { max-width: 40rem; margin-left: auto; margin-right: auto; }
+.lede { max-width: 40rem; }
+fieldset { border: 0; border-top: 1.5px solid var(--line); margin-top: 20px; padding: 0; }
+fieldset:first-of-type { border-top: 0; margin-top: 0; }
+legend { padding: 0; margin: 16px 0 0; font-size: 19px; font-weight: 700; }
+.progress { margin-top: 10px; font-weight: 600; }
+.paste { margin-top: 16px; }
+.paste summary { cursor: pointer; font-family: var(--display); font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.paste button { margin-top: 10px; }
+.docs, .lines { list-style: none; padding: 0; margin-top: 16px; margin-bottom: 0; }
+.docs li, .lines li { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1.5px solid var(--line); }
+.docs .name { font-weight: 600; overflow-wrap: anywhere; }
+.docs .info, .lines .when { color: var(--muted); font-size: 14px; }
+.docs .warn { color: var(--rec); font-size: 14px; }
+.docs button, .lines button { min-height: 40px; font-size: 14px; padding: 0 12px; flex: none; }
+.lines .text { overflow-wrap: anywhere; }
+.lines li[data-q="true"] .text { font-weight: 600; }
+
+/* Where it runs: inside Claude the page answers through the viewer's account, so keys and the microphone are hidden. */
+.claude-only { display: none; }
+html[data-host="claude"] .claude-only { display: revert; }
+html[data-host="claude"] .standalone-only { display: none !important; }
+html[data-host="claude"] { --dock-h: 0px; }
+html[data-host="claude"] #sheet-settings fieldset.standalone-only + fieldset { border-top: 0; margin-top: 0; }
+body[data-listening="false"] .listening-only, body:not([data-listening]) .listening-only { display: none; }
+.docs .tag { color: var(--muted); font-size: 14px; }
+
+/* Whose keys: a class server holds them (people enter a passcode), or each person pastes their own. */
+.shared-only { display: none; }
+html[data-keys="shared"] .shared-only { display: revert; }
+html[data-keys="shared"] .own-keys-only { display: none !important; }
+html[data-keys="shared"] .model-choice { display: none; }
+ul.plain { margin: 12px 0; padding-left: 1.2em; }
+ul.plain li { margin: 8px 0; }
+
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-row">
+    <h1>Earshot</h1>
+    <p class="status standalone-only" id="status" data-state="idle" role="status"><span class="dot" aria-hidden="true"></span><span id="statusText">Not listening</span></p>
+    <p class="course claude-only" id="courseTag"></p>
+  </div>
+  <div class="meter listening-only" id="meter" data-on="false" aria-hidden="true">
+    <div class="bars" id="bars"></div>
+    <div class="axis"><span class="tick" id="tick"></span></div>
+  </div>
+  <p class="live listening-only" id="live">The microphone is off.</p>
+  <form id="askForm" class="ask" autocomplete="off">
+    <label class="sr" for="askInput">Dictate or type a question</label>
+    <input id="askInput" type="text" enterkeyhint="send" placeholder="Dictate or type a question">
+    <button type="submit" id="askButton">Ask</button>
+  </form>
+  <nav class="tabs" aria-label="Sections">
+    <button type="button" data-sheet="material">Material<span class="count" id="matCount"></span></button>
+    <button type="button" class="standalone-only" data-sheet="transcript">Transcript</button>
+    <button type="button" data-sheet="settings">Settings</button>
+  </nav>
+</header>
+
+<main id="main">
+  <div class="banner" id="banner" hidden>
+    <p id="bannerText"></p>
+    <button type="button" id="bannerAction" hidden></button>
+    <button type="button" id="bannerClose" class="quiet" aria-label="Dismiss">Dismiss</button>
+  </div>
+
+  <section class="setup standalone-only" id="setup" hidden aria-labelledby="setupTitle">
+    <h2 id="setupTitle">Set up once</h2>
+    <ol class="steps">
+      <li class="shared-only">
+        <label for="setupPass">Class passcode</label>
+        <input id="setupPass" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the passcode">
+        <p class="hint">Ask whoever shared this page with you.</p>
+      </li>
+      <li class="own-keys-only">
+        <label for="setupAnthropic">Anthropic key, for the answers</label>
+        <input id="setupAnthropic" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste the key">
+        <p class="hint">Create one in the <a href="https://platform.claude.com/" target="_blank" rel="noopener">Claude Console</a>.</p>
+      </li>
+      <li class="own-keys-only">
+        <label for="setupDeepgram">Deepgram key, only for always-on listening</label>
+        <input id="setupDeepgram" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Optional">
+        <p class="hint">Skip this if you will dictate with Wispr Flow or type. Otherwise create one at <a href="https://console.deepgram.com/" target="_blank" rel="noopener">console.deepgram.com</a>.</p>
+      </li>
+      <li>
+        <span class="steplabel">Lecture material</span>
+        <p class="hint" id="setupMaterial">Nothing loaded yet. Answers will come from general statistics knowledge until you add slides or notes.</p>
+        <button type="button" data-sheet="material"><span class="own-keys-only">Add lecture files</span><span class="shared-only">Load the course file</span></button>
+      </li>
+    </ol>
+    <button type="button" class="primary" id="setupSave"><span class="own-keys-only">Save keys</span><span class="shared-only">Save passcode</span></button>
+    <p class="hint own-keys-only">Keys stay on this device. They are sent only to the service they belong to.</p>
+    <p class="hint shared-only">The passcode stays on this device. Questions and microphone audio go through the class server to the answering and transcription services.</p>
+  </section>
+
+  <p class="empty" id="empty" hidden>
+    <span class="claude-only">Tap the question box and dictate with Wispr Flow, or type. A dictated question sends itself, and each answer names the lecture it came from.</span>
+    <span class="standalone-only">Tap the question box and dictate with Wispr Flow: the question sends itself when the dictation lands. Or press Start listening to have it listen all the time; tell anyone nearby first, because it transcribes everything it hears.</span>
+  </p>
+  <ol class="entries" id="entries" aria-live="polite"></ol>
+</main>
+
+<footer class="dock standalone-only">
+  <div class="dock-row">
+    <button type="button" class="primary" id="toggle" aria-pressed="false">Start listening</button>
+    <button type="button" id="answerLast" aria-label="Answer what I just said" disabled>Answer that</button>
+  </div>
+</footer>
+
+<section class="sheet" id="sheet-notice" hidden aria-labelledby="noticeTitle">
+  <div class="sheet-head"><h2 id="noticeTitle">Before you start listening</h2><button type="button" class="close">Close</button></div>
+  <div class="sheet-body">
+    <p class="lede">While it listens, Earshot sends what the microphone hears to a transcription service and shows it here as text.</p>
+    <ul class="plain">
+      <li><strong>Tell the people around you.</strong> Recording people who do not know about it is against the law in Massachusetts and in several other places, and many courses do not allow a class to be recorded without permission.</li>
+      <li><strong>It is a study tool.</strong> Do not use it in an exam, a quiz, or anywhere else you are being graded on what you know.</li>
+    </ul>
+    <div class="row">
+      <button type="button" class="primary" id="noticeAccept">I understand. Start listening</button>
+      <button type="button" id="noticeDecline">Not now</button>
+    </div>
+  </div>
+</section>
+
+<section class="sheet" id="sheet-material" hidden aria-labelledby="matTitle">
+  <div class="sheet-head"><h2 id="matTitle">Lecture material</h2><button type="button" class="close">Close</button></div>
+  <div class="sheet-body">
+    <p id="matSummary" class="lede"></p>
+    <div class="row">
+      <label class="filebtn primary" for="fileInput">Add files</label>
+      <input id="fileInput" class="sr" type="file" multiple accept=".json,.pdf,.pptx,.docx,.txt,.md,.markdown,.rmd,.qmd,.r,.tex,.csv,application/json,application/pdf,text/plain">
+    </div>
+    <p class="hint">A course file (.json) loads a whole course's organised material at once. You can also add PDF, PowerPoint, Word and text files; only their text is read, so slides that are pictures of equations or handwriting come through empty.</p>
+    <p id="matProgress" class="progress" hidden role="status"></p>
+    <details class="paste">
+      <summary>Paste text instead</summary>
+      <label for="pasteName">Name</label>
+      <input id="pasteName" type="text" placeholder="Formula sheet">
+      <label for="pasteText">Text</label>
+      <textarea id="pasteText" rows="6"></textarea>
+      <button type="button" id="pasteAdd">Add this text</button>
+    </details>
+    <ul class="docs" id="docs"></ul>
+    <div class="row"><button type="button" id="restoreBuiltin" hidden>Bring back removed files</button><button type="button" id="removePack" hidden>Remove the course file</button></div>
+  </div>
+</section>
+
+<section class="sheet" id="sheet-transcript" hidden aria-labelledby="trTitle">
+  <div class="sheet-head"><h2 id="trTitle">Transcript</h2><button type="button" class="close">Close</button></div>
+  <div class="sheet-body">
+    <p class="lede">Everything heard this session, newest first. It stays on this device and is cleared when you close the page.</p>
+    <div class="row">
+      <button type="button" id="trCopy">Copy transcript</button>
+      <button type="button" id="trClear">Clear transcript</button>
+    </div>
+    <p class="hint" id="trEmpty">Nothing heard yet.</p>
+    <ul class="lines" id="lines"></ul>
+  </div>
+</section>
+
+<section class="sheet" id="sheet-settings" hidden aria-labelledby="setTitle">
+  <div class="sheet-head"><h2 id="setTitle">Settings</h2><button type="button" class="close">Close</button></div>
+  <div class="sheet-body">
+    <fieldset class="standalone-only">
+      <legend><span class="own-keys-only">Keys</span><span class="shared-only">Passcode</span></legend>
+      <div class="own-keys-only">
+        <label for="setDeepgram">Deepgram key</label>
+        <input id="setDeepgram" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <label for="setAnthropic">Anthropic key</label>
+        <input id="setAnthropic" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
+      </div>
+      <div class="shared-only">
+        <label for="setPass">Class passcode</label>
+        <input id="setPass" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
+      </div>
+      <label class="check"><input type="checkbox" id="showKeys"> <span class="own-keys-only">Show keys</span><span class="shared-only">Show passcode</span></label>
+      <p class="hint own-keys-only">Stored only on this device. Set a spending limit on each key in its console.</p>
+      <p class="hint shared-only">Stored only on this device.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Answers</legend>
+      <label for="setCourse">Course name</label>
+      <input id="setCourse" type="text">
+      <div class="model-choice">
+        <label for="setModel">Model</label>
+        <select id="setModel">
+          <option value="claude-haiku-5-5">Claude Haiku 5.5, fastest</option>
+          <option value="claude-sonnet-5-5">Claude Sonnet 5.5, stronger and a little slower</option>
+          <option value="claude-opus-5-5">Claude Opus 5.5, strongest and slowest</option>
+        </select>
+      </div>
+      <label for="setStyle">Answer style</label>
+      <select id="setStyle">
+        <option value="reason">Think it through, the way a person would</option>
+        <option value="direct">Give the answer first, briefly</option>
+        <option value="hint">Give a hint, not the answer</option>
+      </select>
+      <div class="standalone-only">
+        <label for="setContext">Lecture material</label>
+        <select id="setContext">
+          <option value="auto">Automatic</option>
+          <option value="search">Always search for the best passages</option>
+          <option value="full">Always send everything that fits</option>
+        </select>
+        <p class="hint">Automatic searches material that comes with a study guide, and sends a few loose files whole.</p>
+      </div>
+      <label class="check"><input type="checkbox" id="setSay"> Write how to say each symbol, like σ (sigma)</label>
+      <label class="check"><input type="checkbox" id="setAutoSend"> Send dictated questions without pressing Ask</label>
+    </fieldset>
+
+    <fieldset class="standalone-only">
+      <legend>Listening</legend>
+      <label for="setSensitivity">What counts as a question</label>
+      <select id="setSensitivity">
+        <option value="strict">Strict: clear questions only</option>
+        <option value="balanced">Balanced</option>
+        <option value="eager">Eager: anything that might be one</option>
+      </select>
+      <label for="setPause">Pause before answering</label>
+      <select id="setPause">
+        <option value="600">Short, 0.6 seconds</option>
+        <option value="900">Normal, 0.9 seconds</option>
+        <option value="1500">Long, 1.5 seconds</option>
+      </select>
+      <label class="check"><input type="checkbox" id="setVeto"> Let Claude skip false alarms</label>
+      <label for="setKeyterms">Words to listen for, separated by commas</label>
+      <textarea id="setKeyterms" rows="4"></textarea>
+      <p class="hint">Helps the transcription spell course vocabulary. Deepgram bills this as a small add-on; leave it empty to turn it off.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Stored on this device</legend>
+      <div class="row">
+        <button type="button" id="clearHistory">Clear answers</button>
+        <button type="button" id="forgetKeys" class="standalone-only">Forget keys</button>
+      </div>
+    </fieldset>
+    <p class="hint" id="settingsSaved" role="status"></p>
+  </div>
+</section>
+
+<script>
+/* Earshot core: pure logic with no DOM or network access, so it can be unit-tested in Node. */
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  root.EarshotCore = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  function setOf(list) {
+    var o = Object.create(null);
+    for (var i = 0; i < list.length; i++) o[list[i]] = true;
+    return o;
+  }
+
+  /* ---------- Text normalisation (shared by indexing and queries) ---------- */
+
+  var GREEK = {
+    'α': 'alpha', 'β': 'beta', 'γ': 'gamma', 'δ': 'delta', 'Δ': 'delta', 'ε': 'epsilon', 'η': 'eta',
+    'θ': 'theta', 'κ': 'kappa', 'λ': 'lambda', 'μ': 'mu', 'µ': 'mu', 'ν': 'nu', 'π': 'pi', 'ρ': 'rho',
+    'σ': 'sigma', 'Σ': 'sum', 'τ': 'tau', 'φ': 'phi', 'χ': 'chi', 'ω': 'omega'
+  };
+
+  // Spoken and written forms of the same statistics term collapse to one token.
+  var ALIASES = [
+    [/\bp[\s-]?values?\b/g, ' pvalue '],
+    [/\btype[\s-]+(?:ii|2|two)\b/g, ' typetwo '],
+    [/\btype[\s-]+(?:i|1|one)\b/g, ' typeone '],
+    [/\bx[\s-]?bar\b/g, ' xbar '],
+    [/\by[\s-]?bar\b/g, ' ybar '],
+    [/\bp[\s-]?hat\b/g, ' phat '],
+    [/\bz[\s-]?scores?\b/g, ' zscore '],
+    [/\bt[\s-]?tests?\b/g, ' ttest '],
+    [/\bz[\s-]?tests?\b/g, ' ztest '],
+    [/\bf[\s-]?tests?\b/g, ' ftest '],
+    [/\bt[\s-]?(?:stat|stats|statistic|statistics)\b/g, ' tstat '],
+    [/\bchi[\s-]?squared?\b/g, ' chisquare '],
+    [/\br[\s-]?squared?\b/g, ' rsquare '],
+    [/\bh[\s-]?(?:naught|nought|zero|0|not)\b/g, ' nullhypothesis '],
+    [/\bnull hypothes[ie]s\b/g, ' nullhypothesis '],
+    [/\balternative hypothes[ie]s\b/g, ' althypothesis '],
+    [/\bstandard deviations?\b/g, ' standarddeviation '],
+    [/\bsd\b/g, ' standarddeviation '],
+    [/\bse\b/g, ' standarderror '],
+    [/\bstandard errors?\b/g, ' standarderror '],
+    [/\bconfidence intervals?\b/g, ' confidenceinterval '],
+    [/\bci\b/g, ' confidenceinterval '],
+    [/\bcentral limit theorem\b/g, ' clt '],
+    [/\bdegrees? of freedom\b/g, ' df '],
+    [/\bsampling distributions?\b/g, ' samplingdistribution '],
+    [/\btype (?:one|1|i) errors?\b/g, ' type1error '],
+    [/\btype (?:two|2|ii) errors?\b/g, ' type2error ']
+  ];
+
+  var STOP = setOf(('a an the and or but if then else of to in on at by for with from as is are was were be been being ' +
+    'it its this that these those there here i you we they he she me my our your their them us do does did done ' +
+    'have has had can could should would will shall may might must not no so just very really also about into ' +
+    'than too up down out over under again once how what why when where which who whom whose am s t ll re ve d m ' +
+    'okay ok um uh like yeah well get got let lets gonna going want know think mean say said percent between called').split(' '));
+
+  function normalizeText(text) {
+    var s = String(text || '');
+    s = s.replace(/[xX][̄̅]/g, ' xbar ').replace(/ȳ|[yY]̄/g, ' ybar ').replace(/[pP]̂/g, ' phat ').replace(/ŷ|[yY]̂/g, ' yhat ');
+    s = s.replace(/[χΧ]\s*(?:²|\^\s*2)/g, ' chisquare ');
+    s = s.replace(/\bR\s*(?:²|\^\s*2)/gi, ' rsquare ');
+    s = s.replace(/H\s*[₀]|H_0\b/g, ' nullhypothesis ');
+    s = s.replace(/[Ͱ-Ͽµ]/g, function (ch) { return GREEK[ch] ? ' ' + GREEK[ch] + ' ' : ' '; });
+    s = s.toLowerCase().replace(/['’]/g, '');
+    for (var i = 0; i < ALIASES.length; i++) s = s.replace(ALIASES[i][0], ALIASES[i][1]);
+    return s.replace(/[^a-z0-9]+/g, ' ').trim();
+  }
+
+  function stem(w) {
+    if (w.length > 9 && /ations?$/.test(w)) return w.replace(/ations?$/, '');
+    if (w.length > 4 && /ies$/.test(w)) return w.slice(0, -3) + 'y';
+    if (w.length > 5 && /sses$/.test(w)) return w.slice(0, -2);
+    if (w.length > 6 && /ing$/.test(w)) return w.slice(0, -3);
+    if (w.length > 5 && /ed$/.test(w)) return w.slice(0, -2);
+    if (w.length > 3 && /s$/.test(w) && !/(ss|us|is)$/.test(w)) return w.slice(0, -1);
+    return w;
+  }
+
+  function tokenize(text) {
+    var words = normalizeText(text).split(' ');
+    var out = [];
+    for (var i = 0; i < words.length; i++) {
+      var w = words[i];
+      if (!w || STOP[w]) continue;
+      if (w.length === 1 && !/[0-9npzt]/.test(w)) continue;
+      out.push(stem(w));
+    }
+    return out;
+  }
+
+  /* ---------- Chunking lecture material ---------- */
+
+  function splitLong(text, maxChars, overlap) {
+    var pieces = [];
+    var rest = text;
+    while (rest.length > maxChars) {
+      var cut = -1;
+      var window = rest.slice(0, maxChars);
+      var marks = ['\n\n', '\n', '. ', '; ', ', ', ' '];
+      for (var m = 0; m < marks.length && cut < maxChars * 0.5; m++) {
+        cut = window.lastIndexOf(marks[m]);
+        if (cut >= 0) cut += marks[m].length;
+      }
+      if (cut < maxChars * 0.5) cut = maxChars;
+      pieces.push(rest.slice(0, cut).trim());
+      rest = rest.slice(Math.max(0, cut - overlap));
+    }
+    if (rest.trim()) pieces.push(rest.trim());
+    return pieces;
+  }
+
+  // pages: [{label: 'p. 3', n: 3, text}]. Small neighbouring pages are packed together, long pages are split.
+  function chunkPages(docName, pages, opts) {
+    opts = opts || {};
+    var maxChars = opts.maxChars || 1400;
+    var overlap = opts.overlap == null ? 120 : opts.overlap;
+    var unit = opts.unit || 'p.';
+    var chunks = [];
+    var buf = '', first = null, last = null;
+
+    function loc(a, b) {
+      if (a == null) return '';
+      return a === b ? unit + ' ' + a : unit + ' ' + a + '–' + b;
+    }
+    function flush() {
+      if (buf.trim()) chunks.push({ doc: docName, loc: loc(first, last), text: buf.trim() });
+      buf = ''; first = null; last = null;
+    }
+
+    for (var i = 0; i < pages.length; i++) {
+      var text = String(pages[i].text || '').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+      if (!text) continue;
+      var n = pages[i].n == null ? i + 1 : pages[i].n;
+      if (text.length > maxChars) {
+        flush();
+        var parts = splitLong(text, maxChars, overlap);
+        for (var p = 0; p < parts.length; p++) chunks.push({ doc: docName, loc: loc(n, n), text: parts[p] });
+        continue;
+      }
+      if (buf && buf.length + text.length + 2 > maxChars) flush();
+      if (first == null) first = n;
+      last = n;
+      buf += (buf ? '\n\n' : '') + text;
+    }
+    flush();
+    return chunks;
+  }
+
+  /* ---------- BM25 retrieval ---------- */
+
+  function buildIndex(chunks) {
+    var postings = Object.create(null);
+    var lens = new Array(chunks.length);
+    var total = 0;
+    var weights = new Array(chunks.length);
+    var pageId = Object.create(null);
+    for (var i = 0; i < chunks.length; i++) {
+      if (chunks[i].n != null) (pageId[chunks[i].doc] = pageId[chunks[i].doc] || Object.create(null))[chunks[i].n] = i;
+      weights[i] = chunks[i].w == null ? 1 : chunks[i].w;
+      if (!weights[i]) { lens[i] = 0; continue; }   // outline and similar slides are kept for reading, not for searching
+      var toks = tokenize(chunks[i].doc.replace(/\.[a-z0-9]+$/i, '') + ' ' + (chunks[i].title || '') + ' ' + chunks[i].text);
+      lens[i] = toks.length;
+      total += toks.length;
+      var tf = Object.create(null);
+      for (var j = 0; j < toks.length; j++) tf[toks[j]] = (tf[toks[j]] || 0) + 1;
+      for (var term in tf) {
+        if (!postings[term]) postings[term] = [];
+        postings[term].push(i, tf[term]);
+      }
+    }
+    return { chunks: chunks, postings: postings, lens: lens, weights: weights, pageId: pageId, avgLen: chunks.length ? total / chunks.length : 0 };
+  }
+
+  // Spoken phrasing -> the words the slides use. Each rule adds terms to the search at half weight.
+  var SYNONYMS = [
+    [/\bse\b/, 'standard error'], [/\bsd\b/, 'standard deviation'], [/\bci\b/, 'confidence interval'],
+    [/\bclt\b/, 'central limit theorem'], [/\bmoe\b/, 'margin error'], [/\biqr\b/, 'interquartile range quartile'],
+    [/\bdf\b/, 'degrees freedom'], [/\brv\b|random thing/, 'random variable'], [/\blln\b/, 'law large numbers'],
+    [/\b(sign|coefficient|slope|estimate)s?\b.*\b(flip|flipped|switch|switched|change|changed|changes)\b|\b(flip|flipped|switch|switched|change|changed|changes)\b.*\bsign\b/, 'collinearity collinear correlated predictors'],
+    [/bell curve|bell shaped/, 'normal distribution'],
+    [/\baverages?\b/, 'mean'], [/spread out|how spread|\bspread\b/, 'variance standard deviation spread'],
+    [/false positive/, 'type I error'], [/false negative/, 'type II error'],
+    [/best fit|trend ?line|fitted line/, 'least squares regression line'],
+    [/fans? out|funnel|cone shape/, 'constant variance residual plot assumption'],
+    [/same (people|person|subjects?|students?|units?)|before and after|measured twice|matched pairs?/, 'paired difference'],
+    [/two groups|both groups|between groups|compare.*groups/, 'two sample difference means'],
+    [/more than two groups|several groups|three groups|multiple groups|categor(y|ies) into numbers|turn.*categor/, 'categorical predictor binary dummy reference group'],
+    [/holding.*(constant|fixed)|controlling for|all else equal|other variables (constant|fixed)/, 'multiple regression interpretation coefficient holding constant'],
+    [/how big a sample|how many (people|observations|subjects)|sample do i need|big enough sample/, 'sample size margin error'],
+    [/how sure|how confident are we|uncertainty (in|about)/, 'standard error confidence interval inference'],
+    [/outside (the|my) (range|data)|beyond the data|predict.*(outside|beyond)/, 'extrapolation'],
+    [/more confident|higher confidence|wider|narrower/, 'confidence level margin error width'],
+    [/curve term|squared term|curved|curvature|non ?linear/, 'quadratic polynomial'],
+    [/skew|skewed|lopsided/, 'skewed log transformation'],
+    [/\bnull\b.*\balternative\b|\balternative\b.*\bnull\b/, 'hypotheses hypothesis test'],
+    [/exactly \w+ (successes|heads|out of)|successes out of|out of \w+ (tries|trials|flips|tosses)/, 'binomial distribution dbinom'],
+    [/fail to reject|cant reject|cannot reject|not reject/, 'conclusion hypothesis test pvalue alpha'],
+    [/bigger r|higher r|r squared always|always better/, 'adjusted rsquare overfitting'],
+    [/chance of .* given|given that|probability .* given/, 'conditional probability'],
+    [/\bchance\b|how likely|\blikelihood\b|\bodds\b/, 'probability'],
+    [/independent/, 'independence independent'],
+    [/any good|good fit|fits? well|how well/, 'rsquare residual assumptions fit'],
+    [/misleading|thrown off|distort/, 'outlier skewed median resistant'],
+    [/cause|causes|causation|causal/, 'causation confounding lurking association'],
+    [/weird point|unusual point|strange point|far from the (line|rest)/, 'outlier influential'],
+    [/depends on (another|the other|a second)|different slopes?/, 'interaction term'],
+    [/two way table|table of counts|contingency/, 'joint marginal conditional distribution table'],
+    [/typical value|cent(er|re) of/, 'mean median center']
+  ];
+  function expandQuery(text) {
+    var s = ' ' + normalizeText(text) + ' ';
+    var out = [];
+    for (var i = 0; i < SYNONYMS.length; i++) if (SYNONYMS[i][0].test(s)) out.push(SYNONYMS[i][1]);
+    return out.join(' ');
+  }
+
+  var BM25_B = 0.4, SYN_WEIGHT = 0.8, LECTURE_BOOST = 0.3;   // slides are short, so length counts for less than usual; see test/retrieval.mjs
+  function search(index, query, k, extra) {
+    k = k || 6;
+    var N = index.chunks.length;
+    if (!N) return [];
+    var terms = [], seen = Object.create(null);
+    function add(text, weight) {
+      var toks = tokenize(text);
+      for (var i = 0; i < toks.length; i++) if (!seen[toks[i]]) { seen[toks[i]] = true; terms.push([toks[i], weight]); }
+    }
+    add(normalizeText(query).replace(/\bdifference between\b/g, ' '), 1);   // "what is the difference between A and B" is about A and B
+    if (extra) add(extra, index.synWeight == null ? SYN_WEIGHT : index.synWeight);
+    var scores = Object.create(null);
+    var k1 = 1.5, b = index.b == null ? BM25_B : index.b;
+    for (var q = 0; q < terms.length; q++) {
+      var post = index.postings[terms[q][0]];
+      if (!post) continue;
+      var n = post.length / 2;
+      var idf = Math.log(1 + (N - n + 0.5) / (n + 0.5)) * terms[q][1];
+      for (var p = 0; p < post.length; p += 2) {
+        var d = post[p], tf = post[p + 1];
+        var denom = tf + k1 * (1 - b + b * (index.lens[d] / (index.avgLen || 1)));
+        scores[d] = (scores[d] || 0) + idf * (tf * (k1 + 1)) / denom;
+      }
+    }
+    // A slide counts for more when its whole lecture matches the question: add evidence from the lecture's three best slides.
+    var lam = index.lectureBoost == null ? LECTURE_BOOST : index.lectureBoost;
+    var perDoc = Object.create(null), best = 0;
+    if (lam) {
+      var byDoc = Object.create(null);
+      for (var sid in scores) {
+        var ch = index.chunks[+sid];
+        if (ch.n == null) continue;
+        (byDoc[ch.doc] = byDoc[ch.doc] || []).push(scores[sid] * (index.weights ? index.weights[+sid] : 1));
+      }
+      for (var dn in byDoc) {
+        var arr = byDoc[dn].sort(function (x, y) { return y - x; });
+        perDoc[dn] = (arr[0] || 0) + (arr[1] || 0) + (arr[2] || 0);
+        if (perDoc[dn] > best) best = perDoc[dn];
+      }
+    }
+    var hits = [];
+    for (var id in scores) {
+      var cc = index.chunks[+id];
+      var sc = scores[id] * (index.weights ? index.weights[+id] : 1);
+      var lecture = cc.n != null ? cc.doc : (cc.ref && cc.ref[0] ? cc.ref[0].doc : null);
+      if (lam && best && lecture) sc *= 1 + lam * (perDoc[lecture] || 0) / best;
+      hits.push({ chunk: cc, score: sc, id: +id });
+    }
+    hits.sort(function (a, c) { return c.score - a.score || a.id - c.id; });
+    return hits.slice(0, k);
+  }
+
+  // How much each kind of passage counts in a search. Outline slides only list topic names, so they are never searched.
+  var KIND_WEIGHT = { slide: 1, figure: 0.5, admin: 0.35, outline: 0 };
+  var REVIEW_WEIGHT = 0.75;   // review decks repeat the lectures: prefer the original
+  var GUIDE_WEIGHT = 1.25;    // study-guide entries are written to be found: one topic, in full sentences, with its other names
+
+  // Documents -> one flat, ordered list of passages, each knowing its document, page, title and search weight.
+  function flattenDocs(docs) {
+    var out = [];
+    for (var i = 0; i < docs.length; i++) {
+      var d = docs[i];
+      for (var j = 0; j < d.chunks.length; j++) {
+        var c = d.chunks[j];
+        var w = c.kind && KIND_WEIGHT[c.kind] != null ? KIND_WEIGHT[c.kind] : 1;
+        if (d.review) w *= REVIEW_WEIGHT;
+        if (d.role === 'guide') w *= GUIDE_WEIGHT;
+        var item = { doc: d.name, loc: c.loc, text: c.text, w: w };
+        if (c.n != null) item.n = c.n;
+        if (c.title) item.title = c.title;
+        if (c.kind) item.kind = c.kind;
+        if (c.ref) item.ref = c.ref;
+        out.push(item);
+      }
+    }
+    return out;
+  }
+
+  // Chooses what to send for one question: the best-matching passages, plus the slide before and after each of the
+  // strongest ones (a slide rarely finishes its own thought), within a character budget. Neighbouring slides are
+  // merged into one excerpt in page order; excerpts come out strongest first.
+  function selectExcerpts(index, query, opts) {
+    opts = opts || {};
+    var k = opts.k || 12, budget = opts.budget || 12000, spread = opts.neighbors == null ? 5 : opts.neighbors;
+    var hits = search(index, query, k, expandQuery(query));
+    var rank = Object.create(null), used = 0, count = 0;
+    function take(id, r) {
+      if (rank[id] != null) return true;
+      var cost = index.chunks[id].text.length + 12;
+      if (count && used + cost > budget) return false;
+      rank[id] = r; used += cost; count++;
+      return true;
+    }
+    for (var i = 0; i < hits.length; i++) {
+      if (!take(hits[i].id, i)) continue;
+      var c = hits[i].chunk;
+      if (i < spread && c.ref && index.pageId) {            // a study-guide entry points at slides: bring the first few
+        var brought = 0;
+        for (var r = 0; r < c.ref.length && brought < 3; r++) {
+          var pages = index.pageId[c.ref[r].doc];
+          for (var q = 0; pages && q < c.ref[r].pages.length && brought < 3; q++) {
+            var pid = pages[c.ref[r].pages[q]];
+            if (pid != null && take(pid, i + 0.3)) brought++;
+          }
+        }
+      }
+      if (i >= spread || c.n == null) continue;
+      var near = [hits[i].id - 1, hits[i].id + 1];
+      for (var j = 0; j < near.length; j++) {
+        var d = index.chunks[near[j]];
+        if (d && d.doc === c.doc && d.n != null && Math.abs(d.n - c.n) <= 2 && d.kind !== 'outline' && d.kind !== 'admin') take(near[j], i + 0.5);
+      }
+    }
+    var ids = Object.keys(rank).map(Number).sort(function (a, b2) { return a - b2; });
+    var groups = [];
+    for (var g = 0; g < ids.length; g++) {
+      var ch = index.chunks[ids[g]];
+      var last = groups[groups.length - 1];
+      if (last && ch.n != null && last.slides && last.doc === ch.doc && last.lastId === ids[g] - 1 && ch.n - last.pages[last.pages.length - 1] <= 2) {
+        last.pages.push(ch.n); last.parts.push(ch); last.lastId = ids[g]; last.rank = Math.min(last.rank, rank[ids[g]]);
+      } else {
+        groups.push({ doc: ch.doc, slides: ch.n != null, pages: ch.n != null ? [ch.n] : [], parts: [ch], lastId: ids[g], rank: rank[ids[g]] });
+      }
+    }
+    groups.sort(function (a, b2) { return a.rank - b2.rank; });
+    return groups.map(function (gr) {
+      if (!gr.slides) return { doc: gr.doc, loc: gr.parts[0].loc, text: gr.parts[0].text };
+      var first = gr.pages[0], lastPage = gr.pages[gr.pages.length - 1];
+      return {
+        doc: gr.doc,
+        loc: first === lastPage ? 'p. ' + first : 'p. ' + first + '–' + lastPage,
+        text: gr.parts.map(function (p) { return '[p. ' + p.n + ']\n' + p.text; }).join('\n\n')
+      };
+    });
+  }
+
+  // The compiled formula sheet restates formulas whose square roots and fraction bars were lost in the slide text.
+  // When passages from a lecture are chosen, that lecture's formula section goes along with them.
+  function companionSections(excerpts, sheet, max) {
+    if (!sheet) return excerpts;
+    max = max || 3;
+    var have = Object.create(null), wanted = [];
+    for (var i = 0; i < excerpts.length; i++) if (excerpts[i].doc === sheet.name) have[excerpts[i].loc] = true;
+    for (var j = 0; j < excerpts.length; j++) {
+      var m = excerpts[j].doc === sheet.name ? null : (/^Lecture\s+(\d+)\b/i.exec(excerpts[j].doc) || /^Lecture\s+(\d+)$/i.exec(excerpts[j].loc || ''));
+      if (!m) continue;
+      var loc = 'Lecture ' + m[1];
+      if (!have[loc] && wanted.indexOf(loc) < 0 && wanted.length < max) wanted.push(loc);
+    }
+    var extra = [];
+    for (var s = 0; s < sheet.chunks.length; s++) {
+      if (wanted.indexOf(sheet.chunks[s].loc) >= 0) extra.push({ doc: sheet.name, loc: sheet.chunks[s].loc, text: sheet.chunks[s].text });
+    }
+    return excerpts.concat(extra);
+  }
+
+  // Everything, for the version that sends the whole course with each question: one block per document, slides marked by page.
+  function formatDocuments(docs) {
+    var out = [];
+    for (var i = 0; i < docs.length; i++) {
+      var d = docs[i], body = [];
+      if (d.role === 'guide') continue;   // an index into the slides: useful for searching, redundant when every slide is sent
+      for (var j = 0; j < d.chunks.length; j++) {
+        var c = d.chunks[j];
+        body.push('[' + c.loc + ']\n' + c.text);
+      }
+      out.push('<document name="' + xmlAttr(d.name) + '">\n' + body.join('\n\n') + '\n</document>');
+    }
+    return out.join('\n');
+  }
+
+  /* ---------- Question detection ---------- */
+
+  var FILLER = setOf(['so', 'okay', 'ok', 'um', 'uh', 'uhh', 'umm', 'well', 'and', 'but', 'wait', 'hmm', 'hm', 'like', 'alright',
+    'right', 'now', 'also', 'then', 'hey', 'yeah', 'yes', 'no', 'actually', 'basically', 'oh', 'ah', 'er', 'anyway', 'sorry', 'please', 'again']);
+  var WH = setOf(['what', "what's", 'whats', 'why', "why's", 'how', "how's", 'hows', 'when', "when's", 'where', "where's",
+    'which', 'who', "who's", 'whose', 'whom']);
+  var WH_CONTRACTED = setOf(["what's", 'whats', "why's", "how's", 'hows', "when's", "where's", "who's"]);
+  var WH_FOLLOW = setOf(['is', 'are', 'was', 'were', 'do', 'does', 'did', 'would', 'should', 'can', 'could', 'will', 'might',
+    'happens', 'happened', 'about', 'if', 'many', 'much', 'come', 'one', 'kind', 'type', 'exactly', 'else', 'makes', 'made', 'determines']);
+  var AUX = setOf(['is', 'are', 'was', 'were', 'am', 'does', 'did', 'can', 'could', 'should', 'would', 'will', 'shall', 'may', 'might',
+    "isn't", "aren't", "wasn't", "weren't", "doesn't", "didn't", "can't", "couldn't", "shouldn't", "wouldn't", "won't"]);
+  var AUX_PRONOUN_ONLY = setOf(['do', 'have', 'has', 'had', "don't", "haven't", "hasn't"]);
+  var PRON = setOf(['i', 'you', 'we', 'they', 'he', 'she', 'it', 'this', 'that', 'these', 'those', 'there', 'someone', 'anyone', 'one']);
+  var DET = setOf(['the', 'a', 'an', 'my', 'our', 'your', 'its', 'their', 'any', 'each', 'every', 'both', 'p', 'x', 'n', 'z', 't',
+    'sigma', 'mu', 'alpha', 'beta']);
+  var TASK = setOf(['explain', 'define', 'calculate', 'compute', 'find', 'solve', 'derive', 'prove', 'compare', 'interpret', 'describe',
+    'summarize', 'summarise', 'estimate', 'evaluate', 'determine', 'simplify', 'verify', 'convert', 'construct']);
+  var TASK_ME = setOf(['tell', 'give', 'remind', 'walk', 'help', 'show', 'teach', 'quiz', 'check']);
+
+  var EMBEDDED = new RegExp('\\b(?:' + [
+    "i (?:don'?t|do not|still don'?t) (?:understand|get|know|see)",
+    "i'?m (?:not sure|confused|lost|stuck)",
+    'i am (?:not sure|confused|lost|stuck)',
+    'i wonder',
+    'i forget|i forgot',
+    'not sure (?:why|how|what|when|whether|if|which)',
+    'confused (?:about|by|on)',
+    'what does .{1,60} mean',
+    'how (?:do|would|can|does|did|should|could) (?:i|you|we|it|one)\\b',
+    "what(?:'s| is| are| was| were)? the (?:difference|formula|definition|point|intuition|relationship|rule|condition|assumption|answer|equation)",
+    'how come',
+    'why (?:is|are|do|does|did|would|can|should)\\b',
+    'can (?:you|someone|somebody) (?:explain|tell|show|help|remind)',
+    'could (?:you|someone|somebody) (?:explain|tell|show|help|remind)',
+    'wondering (?:why|how|what|when|whether|if|which)'
+  ].join('|') + ')', 'i');
+
+  // A tag question on the end of a statement is not a request for an answer.
+  var TAG_END = /(?:,|\s)\s*(?:right|okay|ok|yeah|you know|isn'?t it|doesn'?t it|don'?t they|aren'?t they|make sense|makes sense|got it|you see|see)\s*\?\s*$/i;
+  var LOGISTICS = /\b(?:any (?:other |more )?questions|questions so far|can (?:everyone|everybody|you all|you guys|you) (?:see|hear)|are we good|shall we|ready to move on|does that make sense|is that clear|how(?:'s| is) (?:it going|everyone|everybody)|what(?:'s| is) up|who wants|can i get|want to grab|what time)\b/i;
+
+  var STATS_TOKENS = setOf(['pvalue', 'xbar', 'phat', 'zscore', 'ttest', 'ztest', 'ftest', 'tstat', 'chisquare', 'rsquare',
+    'nullhypothesis', 'althypothesis', 'standarddeviation', 'standarderror', 'confidenceinterval', 'clt', 'df',
+    'samplingdistribution', 'type1error', 'type2error', 'mean', 'median', 'mode', 'variance', 'regression', 'hypothesis',
+    'hypothese', 'distribution', 'probability', 'sample', 'correlation', 'residual', 'anova', 'binomial', 'normal',
+    'significance', 'significant', 'proportion', 'slope', 'intercept', 'outlier', 'quartile', 'percentile', 'skew',
+    'bias', 'estimator', 'interval', 'sigma', 'mu', 'alpha', 'beta', 'covariance', 'independent', 'conditional',
+    'bayes', 'poisson', 'uniform', 'expected', 'expectation', 'histogram', 'boxplot', 'scatterplot', 'margin',
+    'population', 'parameter', 'statistic', 'bootstrap', 'permutation', 'power', 'random', 'likelihood']);
+
+  var SENSITIVITY = { strict: 0.6, balanced: 0.4, eager: 0.25 };
+
+  function splitSentences(text) {
+    var guarded = String(text || '').replace(/(\d)\.(\d)/g, '$1∙$2');
+    var parts = guarded.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [];
+    var out = [];
+    for (var i = 0; i < parts.length; i++) {
+      var s = parts[i].replace(/∙/g, '.').trim();
+      if (s) out.push(s);
+    }
+    return out;
+  }
+
+  function scoreSentence(sentence) {
+    var raw = String(sentence || '').trim();
+    var lower = raw.toLowerCase().replace(/’/g, "'");
+    var endsQ = /\?\s*$/.test(raw);
+    var words = lower.replace(/[^a-z0-9'\s-]/g, ' ').split(/\s+/).filter(Boolean);
+    var i = 0;
+    while (i < words.length - 1 && i < 4 && FILLER[words[i]]) i++;
+    var w = words.slice(i);
+    var first = w[0] || '', second = w[1] || '';
+    var score = 0, why = [];
+    var structural = false;
+
+    if (endsQ) { score += 0.55; why.push('question mark'); }
+    if (WH[first]) {
+      score += 0.35; structural = true; why.push('starts with "' + first + '"');
+      if (WH_CONTRACTED[first] || WH_FOLLOW[second]) score += 0.15;
+    } else if ((AUX[first] && (PRON[second] || DET[second])) || (AUX_PRONOUN_ONLY[first] && PRON[second])) {
+      score += 0.4; structural = true; why.push('verb before subject');
+    } else if (TASK[first] || (TASK_ME[first] && (second === 'me' || second === 'us'))) {
+      score += 0.45; structural = true; why.push('request: "' + first + '"');
+    }
+    if (EMBEDDED.test(lower)) { score += 0.45; structural = true; why.push('asks indirectly'); }
+
+    if (TAG_END.test(raw) && !structural) { score -= 0.5; why.push('tag question'); }
+    if (LOGISTICS.test(lower)) { score -= 0.6; why.push('logistics or small talk'); }
+    if (w.length < 3 && !(endsQ && WH[first])) score = Math.min(score, 0.2);
+
+    // Course vocabulary strengthens an utterance that already reads as a question; it never creates one.
+    if (score >= 0.4) {
+      var toks = tokenize(raw);
+      for (var t = 0; t < toks.length; t++) {
+        if (STATS_TOKENS[toks[t]]) { score += 0.1; why.push('statistics term'); break; }
+      }
+    }
+    return { score: Math.max(0, Math.min(1, score)), reasons: why };
+  }
+
+  // Scores a whole utterance by its strongest sentence.
+  function scoreUtterance(text) {
+    var sentences = splitSentences(text);
+    var best = { score: 0, reasons: [], sentence: '' };
+    for (var i = 0; i < sentences.length; i++) {
+      var r = scoreSentence(sentences[i]);
+      if (r.score > best.score) best = { score: r.score, reasons: r.reasons, sentence: sentences[i] };
+    }
+    return best;
+  }
+
+  function isQuestion(text, sensitivity) {
+    var thr = SENSITIVITY[sensitivity] == null ? SENSITIVITY.balanced : SENSITIVITY[sensitivity];
+    return scoreUtterance(text).score >= thr;
+  }
+
+  var DANGLING = setOf(['and', 'or', 'but', 'of', 'the', 'a', 'an', 'to', 'between', 'is', 'are', 'if', 'when', 'that', 'with',
+    'for', 'so', 'because', 'versus', 'vs', 'than', 'equals', 'plus', 'minus', 'times', 'over', 'in', 'on', 'by', 'from', 'like',
+    'um', 'uh', 'what', 'why', 'how', 'which', 'where', 'my', 'this', 'does', 'do']);
+
+  // How long to wait after a pause before treating the utterance as finished.
+  function settleDelayMs(text, baseMs) {
+    var s = String(text || '').trim();
+    if (!s) return baseMs;
+    if (/\?$/.test(s)) return Math.min(baseMs, 350);
+    var lastWord = (s.toLowerCase().match(/([a-z']+)[^a-z']*$/) || [])[1] || '';
+    if (/,$/.test(s) || DANGLING[lastWord]) return Math.round(baseMs * 1.8);
+    return baseMs;
+  }
+
+  // Word-overlap similarity, used to avoid answering the same question twice in a row.
+  function similarity(a, b) {
+    var ta = tokenize(a), tb = tokenize(b);
+    if (!ta.length || !tb.length) return 0;
+    var set = setOf(ta), inter = 0, seen = Object.create(null), sizeB = 0;
+    for (var i = 0; i < tb.length; i++) {
+      if (seen[tb[i]]) continue;
+      seen[tb[i]] = true; sizeB++;
+      if (set[tb[i]]) inter++;
+    }
+    var sizeA = Object.keys(set).length;
+    return inter / (sizeA + sizeB - inter);
+  }
+
+  /* ---------- Prompt construction ---------- */
+
+  var SKIP = '[[SKIP]]';
+
+  function xmlAttr(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function formatExcerpts(chunks) {
+    var out = [];
+    for (var i = 0; i < chunks.length; i++) {
+      var c = chunks[i];
+      out.push('<excerpt source="' + xmlAttr(c.doc) + '" location="' + xmlAttr(c.loc) + '">\n' + c.text + '\n</excerpt>');
+    }
+    return out.join('\n');
+  }
+
+  function buildSystemPrompt(o) {
+    o = o || {};
+    var lines = [];
+    lines.push('You are a statistics study assistant inside a phone app. The app listens through the microphone while a ' +
+      'student studies and sends you what it heard. The text is a live speech transcript and can contain recognition ' +
+      'errors, so read spoken maths generously: "x bar" is x̄, "sigma over root n" is σ/√n, "p hat" is p̂, ' +
+      '"h naught" is H₀.');
+    if (o.course) lines.push('Course: ' + o.course + '.');
+    if (o.material === 'full') {
+      lines.push('All of the lecture material the student loaded is in <lecture_material> below: one <document> per file, ' +
+        'with each slide or section marked by where it is, like [p. 12].');
+    } else if (o.material === 'excerpts') {
+      lines.push('Each message carries <lecture_excerpts>: the passages of the student\'s lecture material that best match what was said, ' +
+        'strongest first. Inside an excerpt each slide is marked with its page, like [p. 12]; cite that page.');
+    } else {
+      lines.push('The student has not loaded any lecture material, so answer from general statistics knowledge and say that you are doing so.');
+    }
+    if (o.material === 'full' || o.material === 'excerpts') {
+      lines.push('Ground the answer in that material: use its notation, definitions and methods, and say where it comes from in ' +
+        'square brackets, for example [Lecture 7.pdf, p. 3]. If the material does not cover the question, say so in a few words, ' +
+        'then answer from general statistics knowledge. Never invent a citation.');
+    }
+    if (o.material === 'full' || o.material === 'excerpts') {
+      lines.push('The material was converted from slides to text, so square-root signs and fraction bars are often missing ' +
+        '("\u03c3/ n" means \u03c3/\u221an, and "p(1\u2212p) n" inside a standard error means \u221a(p(1\u2212p)/n)) and a summation sign ' +
+        'can appear as \u03c3. Read formulas with that in mind. If a compiled formula sheet is included, take the exact ' +
+        'formula from it and cite the lecture it names. A study-guide entry, if one is included, is a summary written from ' +
+        'the slides: use it to find the right slides and wording, and cite the lecture and pages it names, not the guide.');
+    }
+    if (o.style === 'reason') {
+      lines.push('Write the reply as a train of thought: the way a careful student reasons through the question out loud, ' +
+        'in order, in plain first-person prose: "I" throughout ("I notice", "I\'d use", "that gives me"), not "we" or "you".\n' +
+        '- Begin with what is being asked and what is given. Notice which idea or method from the lectures fits and say why; ' +
+        'when there is a tempting wrong choice (z instead of t, pooled instead of unpooled, the wrong tail), say in a clause why ' +
+        'it is not that one. Then take the steps one at a time, each following from the one before, and arrive at the answer last.\n' +
+        '- Sound like a person thinking, not a textbook: "so", "because", "which means", "but", contractions, short sentences. ' +
+        'No headings, no bullet or numbered lists, no bold, no "Step 1". Do not praise the question or announce what you are about to do.\n' +
+        '- Every step must be real reasoning that leads to the answer. Do not stage false starts, pretend to be unsure, or pad. ' +
+        'When you really are unsure (the lectures do not settle it, the question could mean two things, or the transcript may ' +
+        'have misheard a word), say so in the first person at that point and say what it depends on.\n' +
+        '- Put the conclusion on its own final line beginning "So " so it can be found at a glance.\n' +
+        '- About 60 to 150 words for a concept; a worked calculation may run longer.\n' +
+        '- Plain text with Unicode maths (x\u0304, \u03c3\u00b2, \u221an, \u2264, \u03bc, \u03b1, H\u2080). No LaTeX, no tables.\n' +
+        '- For a calculation, plug the numbers in as part of the reasoning, then give the R one-liner that computes it in a fenced ' +
+        'code block just before the final line. State a numeric result only when the arithmetic is simple enough to be certain; ' +
+        'otherwise leave the number to R.');
+    } else {
+      lines.push('The reply is read at a glance on a phone:\n' +
+        '- Put the answer in the first sentence. Stay under about 90 words unless a worked solution needs more.\n' +
+        '- Plain text with Unicode maths (x̄, σ², √n, ≤, μ, α, H₀). No LaTeX, no headings, no tables.\n' +
+        '- For a calculation, show the set-up with the numbers plugged in, then the R one-liner that computes it in a fenced ' +
+        'code block. Give a numeric result only when the arithmetic is simple enough to be certain; otherwise leave the number to R.');
+    }
+    if (o.say) {
+      lines.push('Say-it-aloud readings: the first time a mathematical symbol or formula appears in a reply, put how it is read ' +
+        'aloud in English in parentheses right after it: \u03c3 (sigma), \u03bc (mu), x\u0304 (x bar), p\u0302 (p hat), y\u0302 (y hat), ' +
+        'H\u2080 (H naught), \u03b1 (alpha), \u03b2\u2081 (beta one), \u03c7\u00b2 (chi squared), R\u00b2 (R squared), t* (t star), ' +
+        '\u2264 (less than or equal to), \u2260 (not equal to), \u03a3 (the sum of). For a formula, give one reading for the whole ' +
+        'expression instead of one per symbol: \u03c3/\u221an (sigma over root n), x\u0304 \u00b1 t*\u00b7s/\u221an (x bar plus or minus ' +
+        't star times s over root n). Use the wording the lectures use where they say it. Later uses of the same symbol in the ' +
+        'reply need no reading. Never add readings inside a code block.');
+    }
+    if (o.style === 'hint') {
+      lines.push('Coaching mode is on. Do not give the final answer. Give the single most useful hint or the next step, name the ' +
+        'idea from the lecture material it rests on, and end with one short question back to the student. Answer directly ' +
+        'only if the student says "just tell me" or asks you to check an answer they have already stated.');
+    }
+    lines.push('Each message has a <detection> tag. "asked" means the student typed the question or pressed a button, so always ' +
+      'answer. "automatic" means the app guessed that the utterance was a question. In that case, if it is not a question or ' +
+      'request about the course that deserves an answer (a rhetorical or filler remark, logistics, small talk, an unfinished ' +
+      'fragment, or something unrelated to studying), reply with exactly ' + SKIP + ' and nothing else.');
+    return lines.join('\n\n');
+  }
+
+  function buildUserMessage(o) {
+    var parts = [];
+    parts.push('<detection>' + (o.auto ? 'automatic' : 'asked') + '</detection>');
+    if (o.context) parts.push('<earlier_transcript>\n' + o.context + '\n</earlier_transcript>');
+    if (o.excerpts && o.excerpts.length) parts.push('<lecture_excerpts>\n' + formatExcerpts(o.excerpts) + '\n</lecture_excerpts>');
+    parts.push('<utterance>\n' + o.utterance + '\n</utterance>');
+    return parts.join('\n\n');
+  }
+
+  // Latency settings documented for each model family; the app retries without them if the API rejects them.
+  function latencySettings(model) {
+    var out = { output_config: { effort: 'low' } };
+    if (/haiku/i.test(model)) out.thinking = { type: 'disabled' };
+    else if (/sonnet/i.test(model)) out.thinking = { type: 'between_tools' };
+    return out;
+  }
+
+  function buildRequestBody(o) {
+    var system = [{ type: 'text', text: o.systemText }];
+    if (o.corpusText) {
+      system.push({
+        type: 'text',
+        text: '<lecture_material>\n' + o.corpusText + '\n</lecture_material>',
+        cache_control: { type: 'ephemeral', ttl: '1h' }
+      });
+    }
+    var body = { model: o.model, max_tokens: o.maxTokens || 900, stream: true, system: system, messages: o.messages };
+    if (o.fast !== false) {
+      var ls = latencySettings(o.model);
+      for (var key in ls) body[key] = ls[key];
+    }
+    return body;
+  }
+
+  function stripLatencySettings(body) {
+    var copy = {};
+    for (var key in body) if (key !== 'thinking' && key !== 'output_config') copy[key] = body[key];
+    return copy;
+  }
+
+  // Decides, from the first characters of a streamed reply, whether the model declined to answer.
+  function classifyStreamStart(buffer) {
+    var s = String(buffer || '').replace(/^\s+/, '');
+    if (!s) return 'undecided';
+    if (s.indexOf(SKIP) === 0) return 'skip';
+    if (SKIP.indexOf(s) === 0) return 'undecided';
+    return 'answer';
+  }
+
+  /* ---------- Server-sent events ---------- */
+
+  function createSSEParser(onEvent) {
+    var buf = '';
+    var dataLines = [];
+    var eventName = '';
+    function dispatch() {
+      if (!dataLines.length) { eventName = ''; return; }
+      var data = dataLines.join('\n');
+      dataLines = [];
+      var parsed = null;
+      try { parsed = JSON.parse(data); } catch (e) { parsed = null; }
+      onEvent({ event: eventName, data: parsed, raw: data });
+      eventName = '';
+    }
+    return {
+      feed: function (chunk) {
+        buf += chunk;
+        var idx;
+        while ((idx = buf.search(/\r\n|\n|\r/)) >= 0) {
+          var line = buf.slice(0, idx);
+          var nl = buf.charAt(idx) === '\r' && buf.charAt(idx + 1) === '\n' ? 2 : 1;
+          // A lone trailing \r may be the first half of \r\n: wait for more input.
+          if (buf.charAt(idx) === '\r' && idx === buf.length - 1) break;
+          buf = buf.slice(idx + nl);
+          if (line === '') { dispatch(); continue; }
+          if (line.charAt(0) === ':') continue;
+          var colon = line.indexOf(':');
+          var field = colon < 0 ? line : line.slice(0, colon);
+          var value = colon < 0 ? '' : line.slice(colon + 1).replace(/^ /, '');
+          if (field === 'data') dataLines.push(value);
+          else if (field === 'event') eventName = value;
+        }
+      },
+      end: function () { if (buf) { this.feed('\n'); } dispatch(); }
+    };
+  }
+
+  /* ---------- Audio ---------- */
+
+  // Returns a stateful function that converts Float32 samples at inRate to 16-bit PCM at outRate.
+  // Self-contained on purpose: its source text is also injected into the AudioWorklet.
+  function makeResampler(inRate, outRate) {
+    var ratio = inRate / outRate;
+    if (!(ratio > 1)) ratio = 1;
+    var acc = 0, count = 0, consumed = 0, next = ratio;
+    return function (input) {
+      var out = [];
+      for (var i = 0; i < input.length; i++) {
+        acc += input[i]; count++; consumed++;
+        if (consumed >= next) {
+          var v = acc / count;
+          if (v > 1) v = 1; else if (v < -1) v = -1;
+          out.push(Math.round(v < 0 ? v * 32768 : v * 32767));
+          acc = 0; count = 0; next += ratio;
+        }
+      }
+      if (consumed > 1e7) { next -= consumed; consumed = 0; }
+      return Int16Array.from(out);
+    };
+  }
+
+  // Maps an RMS amplitude (0..1) to a 0..1 loudness level over a 60 dB range.
+  function levelFromRms(rms) {
+    if (!(rms > 0)) return 0;
+    var db = 20 * Math.log(rms) / Math.LN10;
+    return Math.max(0, Math.min(1, (db + 60) / 60));
+  }
+
+  /* ---------- Reading documents ---------- */
+
+  // Slides exported from PowerPoint carry maths in fonts whose glyphs come out of a PDF as private-use or
+  // unrelated characters. These tables turn them back into the symbols a reader (or a model) expects.
+  var SYMBOL_GREEK = {
+    a: 'α', b: 'β', c: 'χ', d: 'δ', e: 'ε', f: 'φ', g: 'γ', h: 'η', i: 'ι',
+    j: 'ϕ', k: 'κ', l: 'λ', m: 'μ', n: 'ν', o: 'ο', p: 'π', q: 'θ', r: 'ρ',
+    s: 'σ', t: 'τ', u: 'υ', v: 'ϖ', w: 'ω', x: 'ξ', y: 'ψ', z: 'ζ',
+    A: 'Α', B: 'Β', C: 'Χ', D: 'Δ', E: 'Ε', F: 'Φ', G: 'Γ', H: 'Η', I: 'Ι',
+    J: 'ϑ', K: 'Κ', L: 'Λ', M: 'Μ', N: 'Ν', O: 'Ο', P: 'Π', Q: 'Θ', R: 'Ρ',
+    S: 'Σ', T: 'Τ', U: 'Υ', V: 'ς', W: 'Ω', X: 'Ξ', Y: 'Ψ', Z: 'Ζ'
+  };
+  var SYMBOL_HIGH = {
+    0xa3: '≤', 0xa5: '∞', 0xac: '←', 0xae: '→', 0xb0: '°', 0xb1: '±', 0xb3: '≥',
+    0xb4: '×', 0xb5: '∝', 0xb6: '∂', 0xb7: '•', 0xb8: '÷', 0xb9: '≠', 0xba: '≡',
+    0xbb: '≈', 0xbc: '…', 0xc7: '∩', 0xc8: '∪', 0xce: '∈', 0xcf: '∉', 0xd5: '∏',
+    0xd6: '√', 0xd7: '⋅', 0xdb: '⇔', 0xde: '⇒', 0xe5: 'Σ', 0xf2: '∫', 0xa7: '▪'
+  };
+  var ACCENT_BAR = 'ҧതഥ';        // overbar glyphs that precede their letter
+  var ACCENT_HAT = 'Ƹොመෝ';  // hat glyphs that precede their letter
+  var ODD_GLYPHS = { '෍': 'Σ', 'න': '∫', 'อ': '|', '⤬': '×', '∗': '*' };
+
+  function fixPdfGlyphs(text) {
+    var out = '';
+    var s = String(text || '');
+    for (var i = 0; i < s.length; i++) {
+      var cp = s.codePointAt(i);
+      var ch = String.fromCodePoint(cp);
+      if (cp > 0xffff) i++;
+      if (cp >= 0xf020 && cp <= 0xf0ff) {                 // Symbol / Wingdings private-use range
+        var low = cp - 0xf000;
+        if (low === 0x4a) { out += '\u263a'; continue; }   // Wingdings faces, more likely on a slide than \u03d1 or \u039b
+        if (low === 0x4c) { out += '\u2639'; continue; }
+        if (low < 0x7f) { var asc = String.fromCharCode(low); out += SYMBOL_GREEK[asc] || asc; }
+        else out += SYMBOL_HIGH[low] || ' ';             // bracket-building pieces and unknowns
+      } else if ((cp >= 0x1d400 && cp <= 0x1d7ff) || cp === 0x210e) {
+        out += ch.normalize('NFKC');                      // mathematical italic letters back to plain ones
+      } else if (ODD_GLYPHS[ch]) out += ODD_GLYPHS[ch];
+      else out += ch;
+    }
+    var letter = '[A-Za-zͰ-Ͽ]';
+    out = out.replace(new RegExp('[' + ACCENT_BAR + ']\\s*(' + letter + ')', 'g'), '$1̄');
+    out = out.replace(new RegExp('[' + ACCENT_HAT + ']\\s*(' + letter + ')', 'g'), '$1̂');
+    out = out.replace(/ˆ\s?([a-z])\b/g, '$1̂');   // older equation objects write the hat first
+    out = out.replace(/Τ(?=\s*[0-9a-z])/g, '/');       // a tall division slash that extracts as capital tau
+    return out;
+  }
+
+  // Rebuilds reading order from the positioned text runs that pdf.js returns for one page. Runs on a shifted
+  // baseline in a smaller size are subscripts or superscripts and are written inline as x_1 or s^2.
+  function pageTextFromItems(items) {
+    var text = '', prev = null;
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      if (typeof it.str !== 'string') continue;
+      if (!it.str.trim()) {
+        if (it.hasEOL && text && !/\n$/.test(text)) text += '\n';
+        else if (it.str && text && !/\s$/.test(text)) text += ' ';
+        continue;
+      }
+      if (prev && it.transform && prev.transform) {
+        var hi = Math.max(it.height || 0, prev.height || 0, 4);
+        var rise = it.transform[5] - prev.transform[5];
+        var sameLine = Math.abs(rise) < hi * 0.6;
+        if (!sameLine) {
+          if (!/\n$/.test(text)) text += '\n';
+        } else {
+          var broke = /\n$/.test(text);
+          if (broke) text = text.replace(/\s+$/, '');
+          var smaller = (it.height || 0) > 0 && (it.height || 0) < (prev.height || 0) * 0.85;
+          var shifted = Math.abs(rise) > hi * 0.08;
+          var gap = it.transform[4] - (prev.transform[4] + (prev.width || 0));
+          if (smaller && shifted && gap < hi * 0.5) text += rise > 0 ? '^' : '_';
+          else if ((broke || gap > hi * 0.2) && !/\s$/.test(text) && !/^\s/.test(it.str)) text += ' ';
+        }
+      }
+      text += it.str;
+      if (it.hasEOL) text += '\n';
+      prev = it;
+    }
+    return fixPdfGlyphs(text);
+  }
+
+  // Tidies one page: drops a lone slide number and collapses blank runs.
+  function cleanPageText(text, pageNumber) {
+    var lines = String(text || '').split('\n').map(function (l) { return l.replace(/[ \t ]+/g, ' ').trim(); });
+    lines = lines.filter(function (l, idx) {
+      if (!l) return false;
+      var edge = idx < 2 || idx > lines.length - 3;
+      return !(edge && pageNumber != null && l === String(pageNumber));
+    });
+    return lines.join('\n');
+  }
+
+  // Formats without pages are cut into numbered parts of roughly one screenful.
+  function pseudoPages(text, size) {
+    var paras = String(text).replace(/\r\n?/g, '\n').split(/\n/);
+    var pages = [], buf = '';
+    for (var i = 0; i < paras.length; i++) {
+      if (buf && buf.length + paras[i].length + 1 > size) { pages.push(buf); buf = ''; }
+      buf += (buf ? '\n' : '') + paras[i];
+    }
+    if (buf.trim()) pages.push(buf);
+    return pages.map(function (t, i) { return { n: i + 1, text: t }; });
+  }
+
+
+  /* ---------- Small helpers ---------- */
+
+  function estimateTokens(chars) { return Math.ceil(chars / 3.6); }
+
+  function escapeHtml(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function inlineHtml(s) {
+    s = escapeHtml(s);
+    s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+    s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    s = s.replace(/\[([^\[\]]{1,90}(?:p\.|slide|part)\s?[^\[\]]{0,24})\]/g, '<span class="cite">$1</span>');
+    return s;
+  }
+
+  // Minimal, escape-first rendering of the model's reply: paragraphs, bullets, bold, code.
+  function renderAnswerHtml(text) {
+    var segments = String(text || '').split('```');
+    var html = '';
+    for (var i = 0; i < segments.length; i++) {
+      if (i % 2 === 1) {
+        var code = segments[i].replace(/^[a-zA-Z0-9_+-]*\n/, '').replace(/\n$/, '');
+        html += '<pre><code>' + escapeHtml(code) + '</code></pre>';
+        continue;
+      }
+      var lines = segments[i].split('\n');
+      var inList = false;
+      for (var j = 0; j < lines.length; j++) {
+        var line = lines[j];
+        var m = /^\s*[-*•]\s+(.*)$/.exec(line);
+        if (m) {
+          if (!inList) { html += '<ul>'; inList = true; }
+          html += '<li>' + inlineHtml(m[1]) + '</li>';
+        } else {
+          if (inList) { html += '</ul>'; inList = false; }
+          if (line.trim()) html += '<p>' + inlineHtml(line.trim()) + '</p>';
+        }
+      }
+      if (inList) html += '</ul>';
+    }
+    return html;
+  }
+
+  var DEFAULT_KEYTERMS = ['p-value', 'confidence interval', 'standard deviation', 'standard error', 'null hypothesis',
+    'x bar', 'p hat', 'sigma', 'mu', 'z-score', 't-test', 'chi-squared', 'R squared', 'regression', 'residual',
+    'binomial', 'sampling distribution', 'central limit theorem', 'degrees of freedom', 'ANOVA'];
+
+  function buildSttUrl(o) {
+    o = o || {};
+    var params = [
+      ['model', o.model || 'nova-3'], ['language', o.language || 'en'], ['encoding', 'linear16'],
+      ['sample_rate', String(o.sampleRate || 16000)], ['channels', '1'], ['interim_results', 'true'],
+      ['endpointing', String(o.endpointing || 400)], ['utterance_end_ms', String(o.utteranceEndMs || 1500)],
+      ['smart_format', 'true'], ['punctuate', 'true']
+    ];
+    var terms = o.keyterms || [];
+    for (var i = 0; i < terms.length; i++) if (terms[i]) params.push(['keyterm', terms[i]]);
+    var qs = [];
+    for (var p = 0; p < params.length; p++) qs.push(encodeURIComponent(params[p][0]) + '=' + encodeURIComponent(params[p][1]));
+    return (o.base || 'wss://api.deepgram.com/v1/listen') + '?' + qs.join('&');
+  }
+
+  return {
+    normalizeText: normalizeText, tokenize: tokenize, chunkPages: chunkPages, buildIndex: buildIndex, search: search,
+    splitSentences: splitSentences, scoreSentence: scoreSentence, scoreUtterance: scoreUtterance, isQuestion: isQuestion,
+    SENSITIVITY: SENSITIVITY, settleDelayMs: settleDelayMs, similarity: similarity,
+    SKIP: SKIP, formatExcerpts: formatExcerpts, formatDocuments: formatDocuments, expandQuery: expandQuery, flattenDocs: flattenDocs,
+    selectExcerpts: selectExcerpts, companionSections: companionSections, buildSystemPrompt: buildSystemPrompt, buildUserMessage: buildUserMessage,
+    latencySettings: latencySettings, buildRequestBody: buildRequestBody, stripLatencySettings: stripLatencySettings,
+    classifyStreamStart: classifyStreamStart, createSSEParser: createSSEParser,
+    makeResampler: makeResampler, levelFromRms: levelFromRms,
+    estimateTokens: estimateTokens, escapeHtml: escapeHtml, renderAnswerHtml: renderAnswerHtml,
+    DEFAULT_KEYTERMS: DEFAULT_KEYTERMS, buildSttUrl: buildSttUrl, pageTextFromItems: pageTextFromItems, pseudoPages: pseudoPages, fixPdfGlyphs: fixPdfGlyphs, cleanPageText: cleanPageText
+  };
+});
+
+</script>
+<script>
+/* Earshot app: microphone capture, streaming transcription, question detection, retrieval and answers. */
+(function () {
+  'use strict';
+
+  var C = window.EarshotCore;
+  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+  var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+  var noop = function () {};
+
+  var LS_SETTINGS = 'earshot.settings.v1';
+  var LS_HISTORY = 'earshot.history.v1';
+  var ANTHROPIC_URL = 'https://api.anthropic.com/v1/messages';
+  var ANTHROPIC_VERSIONS = ['2026-10-21', '2023-06-01'];
+  var PDFJS_BASE = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/';
+  var JSZIP_URL = 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';
+  var FULL_CONTEXT_CHARS = 280000;   // below this, every question carries all the material (cached); kept under ~100k tokens, where Haiku pricing steps up
+  var EXCERPT_CHARS = 12000;         // how much matched lecture text travels with a question when searching
+  var MAX_CONCURRENT = 2;
+  var PACK_ID = '__course_pack';
+
+  var DEFAULTS = {
+    deepgramKey: '', anthropicKey: '', course: 'Statistics', model: 'claude-haiku-5-5', style: 'reason', rev: 0, saySymbols: true,
+    sensitivity: 'balanced', pauseMs: 900, veto: true, keyterms: C.DEFAULT_KEYTERMS.join(', '), contextMode: 'auto', autoSend: true, hiddenBuiltin: [], passcode: '', listenAck: false
+  };
+
+  /* ---------- Persistent state ---------- */
+
+  function loadJson(key, fallback) {
+    try { var raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch (e) { return fallback; }
+  }
+  function saveJson(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (e) { return false; }
+  }
+
+  var settings = (function () {
+    var stored = loadJson(LS_SETTINGS, {}) || {};
+    var out = {};
+    for (var k in DEFAULTS) out[k] = stored[k] === undefined ? DEFAULTS[k] : stored[k];
+    return out;
+  })();
+  function saveSettings() { saveJson(LS_SETTINGS, settings); }
+  // Revision 2 made the think-it-through style the standard one; settings saved before it are switched once, then left alone.
+  if (!(settings.rev >= 2)) { settings.style = 'reason'; settings.rev = 2; saveSettings(); }
+
+  var entries = [];      // newest first: {id, t, q, a, state, auto, context, error}
+  var transcript = [];   // oldest first: {t, text, score}
+  var corpus = { docs: [], userDocs: [], builtinDocs: [], course: '', chunks: [], index: C.buildIndex([]), chars: 0, fullText: null, persisted: true };
+
+  // Inside a Claude artifact viewer the page answers through the viewer's own Claude account: no keys, no microphone.
+  var host = { claude: false, sample: null, ready: null };
+  function claudePresent() { return !!(window.claude && typeof window.claude.use === 'function'); }
+  if (claudePresent()) { host.claude = true; document.documentElement.setAttribute('data-host', 'claude'); }
+  var TIERS = { 'claude-haiku-5-5': 'quick', 'claude-sonnet-5-5': 'default', 'claude-opus-5-5': 'complex' };
+
+  // A class server (server/worker.js) can hold the two API keys. The page then asks for a passcode instead of keys.
+  // Its address comes from config.json beside the page: { "proxy": "https://..." }.
+  var shared = { url: '' };
+  var SHARED_MODEL = 'claude-haiku-5-5';
+  function canAnswer() { return host.claude || (shared.url ? !!settings.passcode : !!settings.anthropicKey); }
+  function canListen() { return shared.url ? !!settings.passcode : !!settings.deepgramKey; }
+  function activeModel() { return shared.url ? SHARED_MODEL : settings.model; }
+  function sharedHeaders(extra) {
+    var h = { 'x-earshot-pass': encodeURIComponent(settings.passcode) };   // header values must be plain ASCII; the server decodes it
+    for (var k in (extra || {})) h[k] = extra[k];
+    return h;
+  }
+  function loadConfig() {
+    if (host.claude) return Promise.resolve();
+    return fetch('config.json', { cache: 'no-cache' }).then(function (res) { return res.ok ? res.json() : null; }).then(function (cfg) {
+      if (!cfg || typeof cfg.proxy !== 'string' || !/^(https:\/\/[^\s\/]+|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)(\/|$)/.test(cfg.proxy)) return;
+      shared.url = cfg.proxy.replace(/\/+$/, '');
+      document.documentElement.setAttribute('data-keys', 'shared');
+    }).catch(noop).then(function () { fillSettingsForm(); renderEmpty(); rebuildCorpus(); });
+  }
+
+  function courseName() {
+    if (settings.course && settings.course !== DEFAULTS.course) return settings.course;
+    return corpus.course || settings.course;
+  }
+  var idSeq = 1;
+
+  (function restoreHistory() {
+    var saved = loadJson(LS_HISTORY, []);
+    if (!Array.isArray(saved)) return;
+    for (var i = 0; i < saved.length; i++) {
+      var e = saved[i];
+      if (e && typeof e.q === 'string') entries.push({ id: idSeq++, t: e.t || 0, q: e.q, a: e.a || '', state: e.state === 'skipped' ? 'skipped' : 'done', auto: !!e.auto, restored: true });
+    }
+  })();
+  function saveHistory() {
+    var keep = [];
+    for (var i = 0; i < entries.length && keep.length < 40; i++) {
+      var e = entries[i];
+      if (e.state === 'done' || e.state === 'skipped') keep.push({ t: e.t, q: e.q, a: e.a, state: e.state, auto: e.auto });
+    }
+    saveJson(LS_HISTORY, keep);
+  }
+
+  /* ---------- Lecture material store (IndexedDB) ---------- */
+
+  var DB = (function () {
+    var opening = null;
+    function open() {
+      if (opening) return opening;
+      opening = new Promise(function (resolve, reject) {
+        try {
+          var req = indexedDB.open('earshot', 1);
+          req.onupgradeneeded = function () { req.result.createObjectStore('docs', { keyPath: 'id' }); };
+          req.onsuccess = function () { resolve(req.result); };
+          req.onerror = function () { reject(req.error); };
+          req.onblocked = function () { reject(new Error('blocked')); };
+        } catch (e) { reject(e); }
+      });
+      return opening;
+    }
+    function run(mode, fn) {
+      return open().then(function (db) {
+        return new Promise(function (resolve, reject) {
+          var tx = db.transaction('docs', mode);
+          var req = fn(tx.objectStore('docs'));
+          tx.oncomplete = function () { resolve(req ? req.result : undefined); };
+          tx.onerror = tx.onabort = function () { reject(tx.error || new Error('storage failed')); };
+        });
+      });
+    }
+    return {
+      all: function () { return run('readonly', function (s) { return s.getAll(); }); },
+      put: function (doc) { return run('readwrite', function (s) { return s.put(doc); }); },
+      remove: function (id) { return run('readwrite', function (s) { return s.delete(id); }); }
+    };
+  })();
+
+  function rebuildCorpus() {
+    var hidden = Array.isArray(settings.hiddenBuiltin) ? settings.hiddenBuiltin : [];
+    var added = {};
+    corpus.userDocs.forEach(function (d) { added[d.name] = true; });
+    corpus.docs = corpus.userDocs.concat(corpus.builtinDocs.filter(function (d) { return !added[d.name] && hidden.indexOf(d.name) < 0; }));
+    corpus.docs.sort(function (a, b) { return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }); });
+    var chunks = C.flattenDocs(corpus.docs), chars = 0;
+    for (var i = 0; i < chunks.length; i++) chars += chunks[i].text.length;
+    var guideChars = 0;
+    corpus.docs.forEach(function (d) { if (d.role === 'guide') guideChars += d.chars || 0; });
+    corpus.wholeChars = chars - guideChars;   // the study guide is never part of the send-everything text
+    corpus.chunks = chunks;
+    corpus.chars = chars;
+    corpus.index = C.buildIndex(chunks);
+    corpus.fullText = null;
+    renderMaterial();
+  }
+
+  function contextPlan() {
+    if (!corpus.chunks.length) return 'none';
+    if (host.claude || shared.url) return 'excerpts';   // someone else's usage or bill: send only the best passages
+    var fits = (corpus.wholeChars == null ? corpus.chars : corpus.wholeChars) <= FULL_CONTEXT_CHARS;
+    if (settings.contextMode === 'search') return 'excerpts';
+    if (settings.contextMode === 'full') return fits ? 'full' : 'excerpts';
+    // Automatic: material that comes with a study guide is organised for searching; a few loose files are simply sent whole.
+    var guided = corpus.docs.some(function (d) { return d.role === 'guide'; });
+    return fits && !guided ? 'full' : 'excerpts';
+  }
+
+  // Deterministic order and text, so the cached prompt prefix stays identical between questions.
+  function fullCorpusText() {
+    if (corpus.fullText == null) corpus.fullText = C.formatDocuments(corpus.docs);
+    return corpus.fullText;
+  }
+
+  // Material shipped beside the page: a JSON array with a meta record and one record per document.
+  // A course pack: a JSON array with a meta record and one record per document, as tools/build-material.mjs writes it.
+  function isPack(records) {
+    return Array.isArray(records) && records.some(function (r) { return r && r.type === 'doc' && r.name && Array.isArray(r.chunks); });
+  }
+  function applyPack(records, source) {
+    var docs = [];
+    records.forEach(function (r) {
+      if (!r) return;
+      if (r.type === 'meta' && r.course) corpus.course = String(r.course);
+      if (r.type !== 'doc' || !r.name || !Array.isArray(r.chunks)) return;
+      var chars = 0;
+      var chunks = r.chunks.map(function (c) {
+        var text = String(c.text || ''); chars += text.length;
+        var item = { loc: String(c.loc || ''), text: text };
+        if (typeof c.n === 'number') item.n = c.n;
+        if (c.title) item.title = String(c.title);
+        if (c.kind) item.kind = String(c.kind);
+        if (Array.isArray(c.ref)) {   // a study-guide entry names the slides it was written from
+          item.ref = c.ref.filter(function (r) { return r && r.doc && Array.isArray(r.pages); })
+            .map(function (r) { return { doc: String(r.doc), pages: r.pages.map(Number) }; });
+        }
+        return item;
+      });
+      docs.push({ id: 'builtin:' + r.name, name: String(r.name), builtin: true, compiled: !!r.compiled, review: !!r.review, role: r.role ? String(r.role) : '', chars: chars, unit: r.unit || 'p.',
+        total: r.total || chunks.length, withText: r.withText == null ? (r.total || chunks.length) : r.withText, chunks: chunks });
+    });
+    corpus.builtinDocs = docs;
+    corpus.packSource = docs.length ? source : '';
+    rebuildCorpus();
+  }
+
+  // Material that ships beside the page wins; otherwise a course file the person loaded earlier is used.
+  function loadBuiltinMaterial(stored) {
+    return fetch('material.json', { cache: 'no-cache' }).then(function (res) {
+      return res.ok ? res.json() : null;
+    }).catch(function () { return null; }).then(function (records) {
+      if (isPack(records)) applyPack(records, 'bundled');
+      else if (stored && isPack(stored.records)) applyPack(stored.records, 'loaded');
+    }).catch(noop);
+  }
+
+  function importPack(records) {
+    applyPack(records, 'loaded');
+    settings.hiddenBuiltin = [];
+    saveSettings();
+    return DB.put({ id: PACK_ID, pack: true, records: records }).catch(function () { corpus.persisted = false; });
+  }
+
+  /* ---------- Reading files ---------- */
+
+  var pdfjsLoading = null;
+  function loadPdfjs() {
+    if (!pdfjsLoading) {
+      pdfjsLoading = import(PDFJS_BASE + 'pdf.min.mjs').then(function (mod) {
+        return fetch(PDFJS_BASE + 'pdf.worker.min.mjs').then(function (res) {
+          if (!res.ok) throw new Error('worker ' + res.status);
+          return res.blob();
+        }).then(function (blob) {
+          mod.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([blob], { type: 'text/javascript' }));
+          return mod;
+        }, function () {
+          mod.GlobalWorkerOptions.workerSrc = PDFJS_BASE + 'pdf.worker.min.mjs';
+          return mod;
+        });
+      }).catch(function (e) { pdfjsLoading = null; throw e; });
+    }
+    return pdfjsLoading;
+  }
+
+  var jszipLoading = null;
+  function loadJszip() {
+    if (window.JSZip) return Promise.resolve(window.JSZip);
+    if (!jszipLoading) {
+      jszipLoading = new Promise(function (resolve, reject) {
+        var s = document.createElement('script');
+        s.src = JSZIP_URL;
+        s.onload = function () { window.JSZip ? resolve(window.JSZip) : reject(new Error('zip reader did not load')); };
+        s.onerror = function () { jszipLoading = null; reject(new Error('zip reader did not load')); };
+        document.head.appendChild(s);
+      });
+    }
+    return jszipLoading;
+  }
+
+  function readPdf(file, onProgress) {
+    return Promise.all([loadPdfjs(), file.arrayBuffer()]).then(function (r) {
+      var pdfjs = r[0];
+      return pdfjs.getDocument({ data: new Uint8Array(r[1]) }).promise.then(function (pdf) {
+        var pages = [];
+        var n = 0;
+        function next() {
+          if (n >= pdf.numPages) return { pages: pages, unit: 'p.', total: pdf.numPages };
+          n++;
+          onProgress('page ' + n + ' of ' + pdf.numPages);
+          return pdf.getPage(n).then(function (page) {
+            return page.getTextContent().then(function (tc) {
+              pages.push({ n: n, text: C.cleanPageText(C.pageTextFromItems(tc.items), n) });
+              return next();
+            });
+          });
+        }
+        return Promise.resolve(next());
+      });
+    });
+  }
+
+  function xmlParagraphs(xml, paraTag, textTag) {
+    var doc = new DOMParser().parseFromString(xml, 'application/xml');
+    var paras = doc.getElementsByTagName(paraTag);
+    var out = [];
+    for (var i = 0; i < paras.length; i++) {
+      var runs = paras[i].getElementsByTagName(textTag);
+      var line = '';
+      for (var j = 0; j < runs.length; j++) line += runs[j].textContent;
+      if (line.trim()) out.push(line.trim());
+    }
+    return out;
+  }
+
+  function readPptx(file, onProgress) {
+    return Promise.all([loadJszip(), file.arrayBuffer()]).then(function (r) {
+      return r[0].loadAsync(r[1]);
+    }).then(function (zip) {
+      var names = Object.keys(zip.files).filter(function (n) { return /^ppt\/slides\/slide\d+\.xml$/.test(n); });
+      var num = function (n) { return +n.match(/slide(\d+)\.xml$/)[1]; };
+      names.sort(function (a, b) { return num(a) - num(b); });
+      var pages = [];
+      return names.reduce(function (chain, name, idx) {
+        return chain.then(function () {
+          onProgress('slide ' + (idx + 1) + ' of ' + names.length);
+          return zip.file(name).async('string').then(function (xml) {
+            pages.push({ n: num(name), text: xmlParagraphs(xml, 'a:p', 'a:t').join('\n') });
+          });
+        });
+      }, Promise.resolve()).then(function () { return { pages: pages, unit: 'slide', total: names.length }; });
+    });
+  }
+
+  function readDocx(file) {
+    return Promise.all([loadJszip(), file.arrayBuffer()]).then(function (r) {
+      return r[0].loadAsync(r[1]);
+    }).then(function (zip) {
+      var entry = zip.file('word/document.xml');
+      if (!entry) throw new Error('this does not look like a Word file');
+      return entry.async('string');
+    }).then(function (xml) {
+      var pages = C.pseudoPages(xmlParagraphs(xml, 'w:p', 'w:t').join('\n'), 1300);
+      return { pages: pages, unit: 'part', total: pages.length };
+    });
+  }
+
+  function readPlain(file) {
+    return file.text().then(function (text) {
+      var pages = C.pseudoPages(text, 1300);
+      return { pages: pages, unit: 'part', total: pages.length };
+    });
+  }
+
+  function addDocument(name, result) {
+    var chunks = C.chunkPages(name, result.pages, { unit: result.unit });
+    var chars = 0, withText = 0;
+    for (var i = 0; i < chunks.length; i++) chars += chunks[i].text.length;
+    for (var p = 0; p < result.pages.length; p++) if (String(result.pages[p].text || '').trim().length > 20) withText++;
+    var doc = {
+      id: 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+      name: name, addedAt: Date.now(), chars: chars, unit: result.unit, total: result.total, withText: withText,
+      chunks: chunks.map(function (c) { return { loc: c.loc, text: c.text }; })
+    };
+    // Replace an older copy of the same file.
+    var replaced = corpus.userDocs.filter(function (d) { return d.name === name; });
+    corpus.userDocs = corpus.userDocs.filter(function (d) { return d.name !== name; });
+    corpus.userDocs.push(doc);
+    rebuildCorpus();
+    var work = replaced.map(function (d) { return DB.remove(d.id).catch(noop); });
+    work.push(DB.put(doc).catch(function () { corpus.persisted = false; renderMaterial(); }));
+    return Promise.all(work).then(function () { return doc; });
+  }
+
+  function ingestFiles(files) {
+    var list = Array.prototype.slice.call(files);
+    var progress = $('#matProgress');
+    var problems = [];
+    progress.hidden = false;
+    return list.reduce(function (chain, file) {
+      return chain.then(function () {
+        var ext = (file.name.match(/\.([a-z0-9]+)$/i) || [, ''])[1].toLowerCase();
+        var say = function (what) { progress.textContent = 'Reading ' + file.name + (what ? ', ' + what : ''); };
+        say('');
+        var job;
+        if (ext === 'json') {
+          // a course file: organised lecture material prepared in advance
+          return file.text().then(function (raw) {
+            var records = JSON.parse(raw);
+            if (!isPack(records)) throw new Error('this is not a course file');
+            return importPack(records);
+          }).catch(function (e) { problems.push(file.name + ': ' + (e && e.message && !/JSON/.test(e.message) ? e.message : 'could not be read as a course file')); });
+        }
+        if (ext === 'pdf' || file.type === 'application/pdf') job = readPdf(file, say);
+        else if (ext === 'pptx') job = readPptx(file, say);
+        else if (ext === 'docx') job = readDocx(file);
+        else if (ext === 'ppt' || ext === 'doc' || ext === 'key' || ext === 'pages') job = Promise.reject(new Error('old or Apple formats are not supported. Export it as PDF first'));
+        else job = readPlain(file);
+        return job.then(function (result) { return addDocument(file.name, result); })
+          .catch(function (e) { problems.push(file.name + ': ' + (e && e.message ? e.message : 'could not be read')); });
+      });
+    }, Promise.resolve()).then(function () {
+      if (problems.length) progress.textContent = 'Could not read ' + problems.join('; ') + '.';
+      else if (list.length === 1 && /\.json$/i.test(list[0].name)) progress.textContent = 'Course file loaded: ' + corpus.builtinDocs.length + ' documents' + (corpus.course ? ' for ' + corpus.course : '') + '.';
+      else { progress.textContent = list.length === 1 ? 'Added ' + list[0].name + '.' : 'Added ' + list.length + ' files.'; }
+    });
+  }
+
+  /* ---------- Asking Claude ---------- */
+
+  function ApiError(status, message) { this.status = status; this.message = message; }
+
+  var HOST_ERRORS = {
+    cancelled: 'Stopped.',
+    not_granted: 'This page is not allowed to use Claude. Allow it in the page\'s permissions, then ask again.',
+    sampling_disabled: 'Claude is not available to this page on this account.',
+    not_declared: 'Claude is not available to this page on this account.',
+    capability_disabled: 'This view cannot reach Claude. Open the page inside the Claude app or on claude.ai.',
+    capability_removed: 'This view cannot reach Claude. Open the page inside the Claude app or on claude.ai.',
+    rate_limited: 'Too many questions at once. Wait a moment, then retry.',
+    session_expired: 'Sign in to Claude again, then retry.',
+    refused: 'Claude declined to answer that. Try rephrasing the question.',
+    empty_completion: 'Claude sent back an empty reply. Try rephrasing the question.',
+    prompt_too_large: 'The question and its lecture passages were too long to send. Ask something shorter.'
+  };
+
+  function friendlyError(e) {
+    if (e && e.name === 'AbortError') return 'Stopped.';
+    if (e && typeof e.code === 'string') {
+      if (e.code === 'rate_limited' && e.reason === 'usage_limit') return 'You have reached your Claude usage limit. Try again later.';
+      return HOST_ERRORS[e.code] || 'Claude could not answer just now. Retry in a moment.';
+    }
+    if (e instanceof ApiError && shared.url) {
+      if (e.status === 401) return 'The class passcode was not accepted. Check it in Settings.';
+      if (e.status === 403) return 'This page is not allowed to use the class server.';
+      if (e.status === 413) return 'That question carried too much text for the class server. Ask something shorter.';
+      if (e.status === 429) return 'The class account is busy. Wait a moment, then retry.';
+      if (e.status === 503 || e.status === 502 || e.status === 529) return 'The class server is not answering right now. Retry in a moment.';
+      return 'The class server returned an error: ' + e.message;
+    }
+    if (e instanceof ApiError) {
+      if (e.status === 401) return 'Anthropic rejected the key. Check it in Settings.';
+      if (e.status === 403) return 'This Anthropic key is not allowed to do that: ' + e.message;
+      if (e.status === 429) return 'Anthropic rate limit reached. Wait a moment, then retry.';
+      if (e.status === 529 || e.status === 503) return 'Claude is overloaded right now. Retry in a moment.';
+      return 'Anthropic returned an error: ' + e.message;
+    }
+    return shared.url ? 'Could not reach the class server. Check the connection, then retry.' : 'Could not reach Anthropic. Check the connection, then retry.';
+  }
+
+  var workingVariant = {};   // per model: index of the request variant the API accepted
+
+  function withoutCacheTtl(body) {
+    var copy = {};
+    for (var key in body) copy[key] = body[key];
+    copy.system = body.system.map(function (block) {
+      if (!block.cache_control) return block;
+      return { type: block.type, text: block.text, cache_control: { type: 'ephemeral' } };
+    });
+    return copy;
+  }
+
+  // Streams one reply. Tries the documented fast settings first and falls back if the API rejects them.
+  function callClaude(body, onText, signal) {
+    var plain = C.stripLatencySettings(body);
+    var variants = [
+      { version: ANTHROPIC_VERSIONS[0], body: body },
+      { version: ANTHROPIC_VERSIONS[0], body: plain },
+      { version: ANTHROPIC_VERSIONS[1], body: withoutCacheTtl(plain) }
+    ];
+
+    function attempt(i) {
+      var v = variants[i];
+      return fetch(shared.url ? shared.url + '/v1/messages' : ANTHROPIC_URL, {
+        method: 'POST',
+        signal: signal,
+        headers: shared.url ? sharedHeaders({ 'content-type': 'application/json', 'anthropic-version': v.version }) : {
+          'content-type': 'application/json',
+          'x-api-key': settings.anthropicKey,
+          'anthropic-version': v.version,
+          'anthropic-dangerous-direct-browser-access': 'true'
+        },
+        body: JSON.stringify(v.body)
+      }).then(function (res) {
+        if (!res.ok) {
+          return res.text().then(function (raw) {
+            var message = raw.slice(0, 300);
+            try { var j = JSON.parse(raw); if (j && j.error && j.error.message) message = j.error.message; } catch (e) { /* keep raw */ }
+            var settingsProblem = res.status === 400 && !/credit|balance|too long|too large|exceed|only allows/i.test(message);
+            if (settingsProblem && i < variants.length - 1) return attempt(i + 1);
+            throw new ApiError(res.status, message);
+          });
+        }
+        workingVariant[body.model] = i;
+        return readStream(res, onText);
+      });
+    }
+    return attempt(workingVariant[body.model] || 0);
+  }
+
+  function readStream(res, onText) {
+    var info = { stop: null, usage: null };
+    var failure = null;
+    var parser = C.createSSEParser(function (ev) {
+      var d = ev.data;
+      if (!d) return;
+      if (d.type === 'content_block_delta' && d.delta && d.delta.type === 'text_delta') onText(d.delta.text || '');
+      else if (d.type === 'message_start' && d.message) info.usage = d.message.usage || null;
+      else if (d.type === 'message_delta' && d.delta) info.stop = d.delta.stop_reason || info.stop;
+      else if (d.type === 'error') failure = new ApiError(d.error && d.error.type === 'overloaded_error' ? 529 : 500, (d.error && d.error.message) || 'stream error');
+    });
+    if (!res.body || !res.body.getReader) {
+      return res.text().then(function (t) { parser.feed(t); parser.end(); if (failure) throw failure; return info; });
+    }
+    var reader = res.body.getReader();
+    var decoder = new TextDecoder();
+    function pump() {
+      return reader.read().then(function (r) {
+        if (r.done) { parser.feed(decoder.decode()); parser.end(); if (failure) throw failure; return info; }
+        parser.feed(decoder.decode(r.value, { stream: true }));
+        if (failure) { reader.cancel().catch(noop); throw failure; }
+        return pump();
+      });
+    }
+    return pump();
+  }
+
+  // Asks Claude through the artifact viewer. There is no system prompt there, so the instructions lead as a user turn.
+  function askViaHost(systemText, messages, onText, signal) {
+    return Promise.resolve(host.ready).then(function () {
+      if (!host.sample) throw { code: 'capability_disabled', message: 'sample is not available in this view' };
+      var input = messages.map(function (m) { return { role: m.role, content: m.content }; });
+      input[0] = { role: 'user', content: systemText + '\n\n' + input[0].content };
+      var seen = 0;
+      var opts = { cache: false, modelTier: TIERS[settings.model] || 'quick', onText: function (u) {
+        if (!u) return;
+        if (typeof u.text === 'string') { if (u.text.length > seen) { onText(u.text.slice(seen)); seen = u.text.length; } }
+        else if (u.delta) onText(u.delta);
+      } };
+      if (signal) opts.signal = signal;
+      return host.sample(input, opts);
+    }).then(function (res) {
+      return { stop: res && res.truncated ? 'max_tokens' : null, usage: null, text: res && typeof res.text === 'string' ? res.text : '' };
+    });
+  }
+
+  function formulaSheet() {
+    for (var i = 0; i < corpus.docs.length; i++) {
+      var d = corpus.docs[i];
+      if (d.role === 'formulas' || (d.compiled && !d.role && /^Formula sheet/.test(d.name))) return d;
+    }
+    return null;
+  }
+
+  var running = 0;
+  var waiting = [];
+
+  function recentContext(beforeT) {
+    var parts = [];
+    for (var i = transcript.length - 1; i >= 0; i--) {
+      var u = transcript[i];
+      if (u.t >= beforeT) continue;
+      if (beforeT - u.t > 120000) break;
+      parts.unshift(u.text);
+      if (parts.join(' ').length > 700) break;
+    }
+    var text = parts.join(' ');
+    return text.length > 700 ? text.slice(text.length - 700) : text;
+  }
+
+  function historyTurns(entry) {
+    var turns = [];
+    var used = 0;
+    for (var i = 0; i < entries.length && used < 2; i++) {
+      var e = entries[i];
+      if (e === entry || e.state !== 'done' || e.restored || !e.a) continue;
+      if (e.t > entry.t || entry.t - e.t > 600000) continue;
+      turns.unshift({ role: 'assistant', content: e.a });
+      turns.unshift({ role: 'user', content: C.buildUserMessage({ auto: false, utterance: e.q }) });
+      used++;
+    }
+    return turns;
+  }
+
+  function ask(o) {
+    var text = String(o.utterance || '').trim();
+    if (!text) return null;
+    if (!canAnswer()) {
+      showBanner(shared.url ? 'Enter the class passcode to get answers.' : 'Add an Anthropic key to get answers.', 'Open settings', function () { openSheet('settings'); });
+      return null;
+    }
+    var now = Date.now();
+    var entry = { id: idSeq++, t: o.t || now, q: text, a: '', state: 'waiting', auto: !!o.auto, context: recentContext(o.t || now) };
+    entries.unshift(entry);
+    if (entries.length > 200) entries.length = 200;
+    renderEntryNew(entry);
+    waiting.push(entry);
+    pumpQueue();
+    return entry;
+  }
+
+  function pumpQueue() {
+    while (running < MAX_CONCURRENT && waiting.length) runEntry(waiting.shift());
+  }
+
+  function runEntry(entry) {
+    running++;
+    entry.state = 'thinking';
+    entry.a = '';
+    entry.error = null;
+    renderEntry(entry);
+
+    var plan = contextPlan();
+    var excerpts = [];
+    if (plan === 'excerpts') {
+      excerpts = C.selectExcerpts(corpus.index, entry.q + ' ' + (entry.context || '').slice(-200),
+        { k: 12, budget: EXCERPT_CHARS });
+      excerpts = C.companionSections(excerpts, formulaSheet());
+    }
+    var vetoing = entry.auto && settings.veto;
+    var messages = historyTurns(entry);
+    messages.push({ role: 'user', content: C.buildUserMessage({ auto: vetoing, context: entry.context, excerpts: excerpts, utterance: entry.q }) });
+    var systemText = C.buildSystemPrompt({ course: courseName(), material: plan, style: settings.style, say: !!settings.saySymbols });
+    var body = host.claude ? null : C.buildRequestBody({
+      model: activeModel(),
+      systemText: systemText,
+      corpusText: plan === 'full' ? fullCorpusText() : '',
+      messages: messages
+    });
+    entry.sources = excerpts.map(function (c) { return c.doc + ', ' + c.loc; });
+
+    var controller = typeof AbortController === 'function' ? new AbortController() : null;
+    entry.abort = controller ? function () { controller.abort(); } : noop;
+    var buffer = '';
+    var decided = vetoing ? 'undecided' : 'answer';
+    var frame = 0;
+
+    function paint() {
+      if (frame) return;
+      frame = requestAnimationFrame(function () { frame = 0; renderEntry(entry); });
+    }
+
+    function onDelta(delta) {
+      buffer += delta;
+      if (decided === 'undecided') decided = C.classifyStreamStart(buffer);
+      if (decided === 'skip') { if (controller) controller.abort(); return; }
+      if (decided === 'answer') { entry.state = 'answering'; entry.a = buffer; paint(); }
+    }
+    var signal = controller ? controller.signal : undefined;
+    var job = host.claude ? askViaHost(systemText, messages, onDelta, signal) : callClaude(body, onDelta, signal);
+
+    job.then(function (info) {
+      if (host.claude && info && info.text && info.text !== buffer) buffer = info.text;   // the settled answer is authoritative
+      if (decided === 'undecided') decided = C.classifyStreamStart(buffer) === 'skip' ? 'skip' : 'answer';
+      if (decided === 'skip') { entry.state = 'skipped'; entry.a = ''; return; }
+      entry.a = buffer.trim();
+      entry.usage = info && info.usage;
+      if (info && info.stop === 'max_tokens') entry.a += '\n\n(The reply was cut off at the length limit.)';
+      entry.state = entry.a ? 'done' : 'error';
+      if (!entry.a) entry.error = 'Claude sent back an empty reply.';
+    }).catch(function (e) {
+      if (decided === 'skip') { entry.state = 'skipped'; entry.a = ''; return; }
+      var stopped = e && (e.name === 'AbortError' || e.code === 'cancelled');
+      if (stopped && entry.a) { entry.state = 'done'; return; }
+      entry.state = 'error';
+      entry.error = friendlyError(e);
+    }).then(function () {
+      running--;
+      entry.abort = null;
+      renderEntry(entry);
+      saveHistory();
+      pumpQueue();
+    });
+  }
+
+  function isRepeat(text, now) {
+    for (var i = 0; i < entries.length && i < 4; i++) {
+      var e = entries[i];
+      if (now - e.t > 20000) break;
+      if (C.similarity(e.q, text) > 0.8) return true;
+    }
+    return false;
+  }
+
+  /* ---------- Utterances from the transcription stream ---------- */
+
+  var utter = { parts: [], interim: '', timer: 0 };
+
+  function pendingText() { return utter.parts.join(' ').trim(); }
+
+  function cancelSettle() { if (utter.timer) { clearTimeout(utter.timer); utter.timer = 0; } }
+
+  function scheduleCommit() {
+    cancelSettle();
+    var text = pendingText();
+    if (!text) return;
+    if (text.length > 600) { commitUtterance(true); return; }
+    utter.timer = setTimeout(function () { utter.timer = 0; commitUtterance(true); }, C.settleDelayMs(text, +settings.pauseMs || 900));
+  }
+
+  function commitUtterance(autoAnswer) {
+    cancelSettle();
+    var text = pendingText();
+    utter.parts = [];
+    if (!text) return null;
+    var now = Date.now();
+    var scored = C.scoreUtterance(text);
+    var u = { t: now, text: text, score: scored.score, q: false };
+    transcript.push(u);
+    if (transcript.length > 500) transcript.shift();
+    var threshold = C.SENSITIVITY[settings.sensitivity] == null ? C.SENSITIVITY.balanced : C.SENSITIVITY[settings.sensitivity];
+    if (autoAnswer && scored.score >= threshold && !isRepeat(text, now)) {
+      u.q = true;
+      ask({ utterance: text, auto: true, t: now });
+    }
+    renderTranscript();
+    renderLive();
+    $('#answerLast').disabled = false;
+    return u;
+  }
+
+  function onSttMessage(ev) {
+    if (typeof ev.data !== 'string') return;
+    var m;
+    try { m = JSON.parse(ev.data); } catch (e) { return; }
+    if (m.type === 'Results') {
+      var alt = m.channel && m.channel.alternatives && m.channel.alternatives[0];
+      var text = alt && alt.transcript ? String(alt.transcript).trim() : '';
+      if (m.is_final) {
+        utter.interim = '';
+        if (text) { cancelSettle(); utter.parts.push(text); }
+        if (m.speech_final) scheduleCommit();
+      } else {
+        utter.interim = text;
+        if (text) cancelSettle();
+      }
+      renderLive();
+    } else if (m.type === 'UtteranceEnd') {
+      if (!utter.timer && !utter.interim) scheduleCommit();
+    } else if (m.type === 'Error') {
+      showBanner('Deepgram reported a problem: ' + (m.description || m.message || 'unknown error') + '.');
+    }
+  }
+
+  /* ---------- Microphone and transcription socket ---------- */
+
+  var L = { active: false, ctx: null, stream: null, source: null, node: null, mute: null, wake: null, lastAudioAt: 0, keepAlive: 0 };
+  var stt = { ws: null, attempts: 0, everOpened: false, noKeyterms: false, retry: 0, queue: [], opening: false };
+
+  function parseKeyterms(text) {
+    return String(text || '').split(/[,\n]/).map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 40);
+  }
+
+  function workletSource() {
+    return 'var makeResampler = ' + C.makeResampler.toString() + ';\n' +
+      'class EarshotCapture extends AudioWorkletProcessor {\n' +
+      '  constructor() { super(); this.rs = makeResampler(sampleRate, 16000); this.frame = 1600; this.buf = new Int16Array(this.frame); this.n = 0; this.sum = 0; this.cnt = 0; }\n' +
+      '  process(inputs) {\n' +
+      '    var ch = inputs[0] && inputs[0][0];\n' +
+      '    if (!ch) return true;\n' +
+      '    for (var i = 0; i < ch.length; i++) this.sum += ch[i] * ch[i];\n' +
+      '    this.cnt += ch.length;\n' +
+      '    var pcm = this.rs(ch);\n' +
+      '    for (var j = 0; j < pcm.length; j++) {\n' +
+      '      this.buf[this.n++] = pcm[j];\n' +
+      '      if (this.n === this.frame) {\n' +
+      '        var out = this.buf; this.buf = new Int16Array(this.frame); this.n = 0;\n' +
+      '        var rms = Math.sqrt(this.sum / Math.max(1, this.cnt)); this.sum = 0; this.cnt = 0;\n' +
+      '        this.port.postMessage({ pcm: out.buffer, rms: rms }, [out.buffer]);\n' +
+      '      }\n' +
+      '    }\n' +
+      '    return true;\n' +
+      '  }\n' +
+      '}\n' +
+      'registerProcessor("earshot-capture", EarshotCapture);\n';
+  }
+
+  function onAudioFrame(buffer, rms) {
+    pushLevel(C.levelFromRms(rms));
+    var ws = stt.ws;
+    if (ws && ws.readyState === 1) {
+      ws.send(buffer);
+      L.lastAudioAt = Date.now();
+    } else if (L.active) {
+      stt.queue.push(buffer);
+      if (stt.queue.length > 50) stt.queue.shift();   // keep at most five seconds while reconnecting
+    }
+  }
+
+  // Opens the transcription socket: straight to Deepgram with the person's own key, or through the class server,
+  // which first hands out a one-minute ticket in exchange for the passcode.
+  function sttSocket(terms) {
+    var direct = C.buildSttUrl({ keyterms: terms });
+    if (!shared.url) {
+      try { return Promise.resolve(new WebSocket(direct, ['token', settings.deepgramKey])); } catch (e) { return Promise.reject(e); }
+    }
+    return fetch(shared.url + '/v1/ticket', { method: 'POST', headers: sharedHeaders() }).then(function (res) {
+      if (!res.ok) throw new ApiError(res.status, 'ticket refused');
+      return res.json();
+    }).then(function (j) {
+      return new WebSocket(shared.url.replace(/^http/, 'ws') + '/v1/listen?' + direct.slice(direct.indexOf('?') + 1) + '&ticket=' + encodeURIComponent(j.ticket));
+    });
+  }
+
+  function sttConnect() {
+    stt.retry = 0;
+    if (!L.active || stt.opening) return;
+    var terms = stt.noKeyterms ? [] : parseKeyterms(settings.keyterms);
+    stt.opening = true;
+    if (statusState() !== 'paused') setStatus('connecting');
+    sttSocket(terms).then(function (ws) {
+      stt.opening = false;
+      if (!L.active || statusState() === 'paused') { try { ws.close(); } catch (e) { /* never opened */ } return; }
+      sttAttach(ws, terms);
+    }, function (e) {
+      stt.opening = false;
+      if (!L.active) return;
+      if (!shared.url) {
+        stopListening();
+        showBanner('The Deepgram key has characters that cannot be sent. Paste it again in Settings.', 'Open settings', function () { openSheet('settings'); });
+        return;
+      }
+      if (e instanceof ApiError && e.status === 401) {
+        stopListening();
+        showBanner('The class passcode was not accepted. Check it in Settings.', 'Open settings', function () { openSheet('settings'); });
+        return;
+      }
+      stt.attempts++;
+      if (stt.attempts >= 4 || e instanceof ApiError) {
+        stopListening();
+        showBanner('The class server cannot be reached for listening. Check your connection and try again in a minute.');
+        return;
+      }
+      stt.retry = setTimeout(sttConnect, Math.min(8000, 400 * Math.pow(2, stt.attempts)));
+    });
+  }
+
+  function sttAttach(ws, terms) {
+    ws.binaryType = 'arraybuffer';
+    stt.ws = ws;
+    var openedAt = 0;
+    ws.onopen = function () {
+      openedAt = Date.now();
+      stt.everOpened = true;
+      var q = stt.queue; stt.queue = [];
+      for (var i = 0; i < q.length; i++) ws.send(q[i]);
+      L.lastAudioAt = Date.now();
+      if (statusState() !== 'paused') setStatus('listening');
+    };
+    ws.onmessage = onSttMessage;
+    ws.onerror = noop;
+    ws.onclose = function () {
+      if (stt.ws !== ws) return;
+      stt.ws = null;
+      if (!L.active) return;
+      // A connection that held for a while was healthy; one that never opened or dropped at once counts as a failure.
+      if (openedAt && Date.now() - openedAt > 10000) stt.attempts = 0;
+      else stt.attempts++;
+      if (!openedAt) {
+        if (terms.length && stt.attempts === 1) stt.noKeyterms = true;   // rule out the optional vocabulary list
+        if (stt.attempts >= 3 && !stt.everOpened) {
+          stopListening();
+          if (shared.url) showBanner('Listening could not start. The class server may be down or over its limit; try again in a minute.');
+          else showBanner('Could not connect to Deepgram. Check the Deepgram key in Settings and your connection, then start again.', 'Open settings', function () { openSheet('settings'); });
+          return;
+        }
+      }
+      if (stt.attempts >= 6) {
+        stopListening();
+        showBanner(shared.url ? 'The transcription connection keeps dropping. Check your connection, then start again.'
+          : 'The transcription connection keeps dropping. Check your connection and your Deepgram account, then start again.');
+        return;
+      }
+      if (statusState() === 'paused') return;   // no audio to send; Resume reconnects
+      setStatus('connecting');
+      stt.retry = setTimeout(sttConnect, Math.min(8000, 400 * Math.pow(2, stt.attempts)));
+    };
+  }
+
+  function ensureStt() {
+    if (L.active && !stt.ws && !stt.retry && !stt.opening && statusState() !== 'paused') sttConnect();
+  }
+
+  function sttClose() {
+    if (stt.retry) { clearTimeout(stt.retry); stt.retry = 0; }
+    var ws = stt.ws;
+    stt.ws = null;
+    stt.queue = [];
+    if (ws) {
+      try { if (ws.readyState === 1) ws.send(JSON.stringify({ type: 'CloseStream' })); } catch (e) { /* closing anyway */ }
+      try { ws.close(); } catch (e2) { /* already closed */ }
+    }
+  }
+
+  function requestWakeLock() {
+    if (!L.active || !navigator.wakeLock || document.visibilityState !== 'visible') return;
+    navigator.wakeLock.request('screen').then(function (lock) {
+      L.wake = lock;
+      lock.addEventListener('release', function () { if (L.wake === lock) L.wake = null; });
+    }).catch(noop);
+  }
+
+  function startListening() {
+    if (L.active) return;
+    hideBanner();
+    if (!canListen()) {
+      showBanner(shared.url ? 'Enter the class passcode before listening.'
+        : 'Always-on listening needs a Deepgram key. Without one, dictate into the question box with Wispr Flow instead.', 'Open settings', function () { openSheet('settings'); });
+      return;
+    }
+    if (!settings.listenAck) { openSheet('notice'); return; }   // said once: people nearby must know, and where not to use it
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !AC) {
+      showBanner('The microphone only works when this page is opened from an https:// address in a current browser. Typed questions still work.');
+      return;
+    }
+    // Created inside the tap so that iOS lets it run.
+    var ctx = new AC();
+    var resumed = ctx.resume ? ctx.resume().catch(noop) : Promise.resolve();
+    L.active = true;
+    L.ctx = ctx;
+    stt.attempts = 0; stt.everOpened = false; stt.noKeyterms = false;
+    setStatus('connecting');
+    renderToggle();
+
+    navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
+      .then(function (stream) {
+        if (!L.active || L.ctx !== ctx) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
+        L.stream = stream;
+        var track = stream.getAudioTracks()[0];
+        if (track) track.onended = function () { if (L.active && L.stream === stream) pauseListening('The microphone stopped, probably because another app took it.'); };
+        return resumed.then(function () { return buildGraph(ctx, stream); }).then(function () {
+          if (!L.active || L.ctx !== ctx) return;
+          ctx.onstatechange = function () {
+            if (!L.active || L.ctx !== ctx) return;
+            if (ctx.state === 'running') { if (statusState() === 'paused') { hideBanner(); setStatus(stt.ws && stt.ws.readyState === 1 ? 'listening' : 'connecting'); ensureStt(); } }
+            else setTimeout(function () { if (L.active && L.ctx === ctx && ctx.state !== 'running') pauseListening('Listening paused while the page was in the background.'); }, 800);
+          };
+          sttConnect();
+          requestWakeLock();
+          if (L.keepAlive) clearInterval(L.keepAlive);
+          L.keepAlive = setInterval(function () {
+            var ws = stt.ws;
+            if (ws && ws.readyState === 1 && Date.now() - L.lastAudioAt > 3000) { try { ws.send(JSON.stringify({ type: 'KeepAlive' })); } catch (e) { /* socket is closing */ } }
+          }, 4000);
+          renderLive();
+        });
+      })
+      .catch(function (e) {
+        var name = e && e.name;
+        stopListening();
+        if (name === 'NotAllowedError' || name === 'SecurityError') showBanner('Microphone access was blocked. Allow the microphone for this site in the browser settings, then press Start listening.');
+        else if (name === 'NotFoundError' || name === 'OverconstrainedError') showBanner('No microphone was found on this device.');
+        else showBanner('The microphone could not start' + (e && e.message ? ': ' + e.message : '') + '.');
+      });
+  }
+
+  function buildGraph(ctx, stream) {
+    var source = ctx.createMediaStreamSource(stream);
+    var mute = ctx.createGain();
+    mute.gain.value = 0;
+    L.source = source; L.mute = mute;
+    function wire(node) {
+      L.node = node;
+      source.connect(node);
+      node.connect(mute);
+      mute.connect(ctx.destination);
+    }
+    function fallback() {
+      var resample = C.makeResampler(ctx.sampleRate, 16000);
+      var node = ctx.createScriptProcessor(4096, 1, 1);
+      var buf = new Int16Array(1600), n = 0, sum = 0, cnt = 0;
+      node.onaudioprocess = function (ev) {
+        var ch = ev.inputBuffer.getChannelData(0);
+        for (var i = 0; i < ch.length; i++) sum += ch[i] * ch[i];
+        cnt += ch.length;
+        var pcm = resample(ch);
+        for (var j = 0; j < pcm.length; j++) {
+          buf[n++] = pcm[j];
+          if (n === 1600) {
+            var out = buf; buf = new Int16Array(1600); n = 0;
+            var rms = Math.sqrt(sum / Math.max(1, cnt)); sum = 0; cnt = 0;
+            onAudioFrame(out.buffer, rms);
+          }
+        }
+      };
+      wire(node);
+    }
+    if (ctx.audioWorklet && typeof AudioWorkletNode === 'function') {
+      var url = URL.createObjectURL(new Blob([workletSource()], { type: 'application/javascript' }));
+      return ctx.audioWorklet.addModule(url).then(function () {
+        URL.revokeObjectURL(url);
+        var node = new AudioWorkletNode(ctx, 'earshot-capture', { numberOfInputs: 1, numberOfOutputs: 1, channelCount: 1 });
+        node.port.onmessage = function (ev) { onAudioFrame(ev.data.pcm, ev.data.rms); };
+        wire(node);
+      }, function () { URL.revokeObjectURL(url); fallback(); });
+    }
+    fallback();
+    return Promise.resolve();
+  }
+
+  function pauseListening(reason) {
+    if (!L.active) return;
+    setStatus('paused');
+    showBanner(reason + ' Tap Resume to carry on.', 'Resume', function () {
+      var trackLive = L.stream && L.stream.getAudioTracks()[0] && L.stream.getAudioTracks()[0].readyState === 'live';
+      if (!trackLive || !L.ctx) { stopListening(); startListening(); return; }
+      L.ctx.resume().then(function () {
+        hideBanner();
+        setStatus(stt.ws && stt.ws.readyState === 1 ? 'listening' : 'connecting');
+        ensureStt();
+        requestWakeLock();
+      }).catch(function () { stopListening(); startListening(); });
+    });
+  }
+
+  function stopListening() {
+    var wasActive = L.active;
+    L.active = false;
+    cancelSettle();
+    sttClose();
+    if (L.keepAlive) { clearInterval(L.keepAlive); L.keepAlive = 0; }
+    try { if (L.node) { L.node.disconnect(); if (L.node.port) L.node.port.onmessage = null; L.node.onaudioprocess = null; } } catch (e) { /* already gone */ }
+    try { if (L.source) L.source.disconnect(); } catch (e2) { /* already gone */ }
+    if (L.stream) L.stream.getTracks().forEach(function (t) { t.onended = null; t.stop(); });
+    if (L.ctx) { L.ctx.onstatechange = null; try { L.ctx.close().catch(noop); } catch (e3) { /* already closed */ } }
+    if (L.wake) { try { L.wake.release().catch(noop); } catch (e4) { /* released */ } }
+    L.ctx = L.stream = L.source = L.node = L.mute = L.wake = null;
+    utter.interim = '';
+    if (wasActive && pendingText()) commitUtterance(false);
+    resetMeter();
+    setStatus('idle');
+    renderToggle();
+    renderLive();
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState !== 'visible' || !L.active) return;
+    requestWakeLock();
+    if (L.ctx && L.ctx.state !== 'running') {
+      L.ctx.resume().then(function () {
+        if (L.ctx && L.ctx.state !== 'running') pauseListening('Listening paused while the page was in the background.');
+        else ensureStt();
+      }).catch(function () { pauseListening('Listening paused while the page was in the background.'); });
+      return;
+    }
+    ensureStt();
+  });
+
+  /* ---------- Rendering ---------- */
+
+  var STATUS_TEXT = { idle: 'Not listening', connecting: 'Connecting', listening: 'Listening', paused: 'Paused' };
+
+  function statusState() { return $('#status').getAttribute('data-state'); }
+  function setStatus(state) {
+    $('#status').setAttribute('data-state', state);
+    $('#statusText').textContent = STATUS_TEXT[state] || state;
+    $('#meter').setAttribute('data-on', state === 'listening' ? 'true' : 'false');
+    document.body.setAttribute('data-listening', state === 'idle' ? 'false' : 'true');
+  }
+
+  function renderToggle() {
+    var btn = $('#toggle');
+    btn.setAttribute('aria-pressed', L.active ? 'true' : 'false');
+    btn.textContent = L.active ? 'Stop listening' : 'Start listening';
+  }
+
+  // Meter: histogram of the last ten seconds of loudness (one sample per 100 ms frame).
+  var BINS = 16;
+  var levels = [];
+  var barEls = [];
+  (function buildBars() {
+    var host = $('#bars');
+    for (var i = 0; i < BINS; i++) { var s = document.createElement('span'); host.appendChild(s); barEls.push(s); }
+  })();
+  function pushLevel(level) {
+    levels.push(level);
+    if (levels.length > 100) levels.shift();
+    var counts = new Array(BINS).fill(0), max = 1;
+    for (var i = 0; i < levels.length; i++) {
+      var b = Math.min(BINS - 1, Math.floor(levels[i] * BINS));
+      counts[b]++;
+      if (counts[b] > max) max = counts[b];
+    }
+    for (var j = 0; j < BINS; j++) barEls[j].style.height = (2 + Math.round(32 * counts[j] / max)) + 'px';
+    $('#tick').style.left = (level * 100).toFixed(1) + '%';
+  }
+  function resetMeter() {
+    levels = [];
+    for (var j = 0; j < BINS; j++) barEls[j].style.height = '2px';
+    $('#tick').style.left = '0%';
+  }
+
+  function renderLive() {
+    var el = $('#live');
+    var hearing = (pendingText() + ' ' + utter.interim).trim();
+    if (hearing) {
+      el.textContent = hearing.length > 180 ? '…' + hearing.slice(-180) : hearing;
+      el.setAttribute('data-hearing', 'true');
+      return;
+    }
+    el.setAttribute('data-hearing', 'false');
+    if (!L.active) el.textContent = 'The microphone is off.';
+    else if (statusState() === 'listening') el.textContent = 'Listening. What it hears shows up here.';
+    else if (statusState() === 'paused') el.textContent = 'Paused.';
+    else el.textContent = 'Connecting to the transcription service.';
+  }
+
+  function timeLabel(t) {
+    if (!t) return '';
+    try { return new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); } catch (e) { return ''; }
+  }
+
+  function entryEl(entry) { return $('#entries').querySelector('[data-id="' + entry.id + '"]'); }
+
+  function renderEntryNew(entry) {
+    var li = document.createElement('li');
+    li.className = 'entry';
+    li.setAttribute('data-id', entry.id);
+    li.innerHTML = '<p class="q"><mark></mark></p><div class="a"></div><p class="meta"></p>';
+    var list = $('#entries');
+    list.insertBefore(li, list.firstChild);
+    renderEntry(entry);
+    renderEmpty();
+    if (window.scrollY < 240) window.scrollTo(0, 0);
+  }
+
+  function renderEntry(entry) {
+    var li = entryEl(entry);
+    if (!li) return;
+    li.className = 'entry' + (entry.state === 'skipped' ? ' skipped' : '');
+    var q = $('.q mark', li);
+    q.textContent = entry.state === 'skipped' ? 'Heard “' + entry.q + '” and judged it not a question.' : entry.q;
+    var a = $('.a', li);
+    if (entry.state === 'waiting' || entry.state === 'thinking') a.innerHTML = '<p class="wait">Working on it…</p>';
+    else if (entry.state === 'error') a.innerHTML = '<p class="err"></p>', a.firstChild.textContent = entry.error || 'Something went wrong.';
+    else a.innerHTML = C.renderAnswerHtml(entry.a);
+
+    var meta = $('.meta', li);
+    meta.textContent = '';
+    var bits = [timeLabel(entry.t), entry.auto ? 'heard' : 'asked'].filter(Boolean).join(', ');
+    var span = document.createElement('span');
+    span.textContent = bits;
+    meta.appendChild(span);
+    function action(label, fn) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = label;
+      b.addEventListener('click', fn);
+      meta.appendChild(b);
+    }
+    if (entry.state === 'answering' || entry.state === 'thinking') action('Stop', function () { if (entry.abort) entry.abort(); });
+    if (entry.state === 'done') action('Copy', function () { copyText(entry.q + '\n\n' + entry.a, this); });
+    if (entry.state === 'error') action('Retry', function () { entry.state = 'waiting'; waiting.push(entry); renderEntry(entry); pumpQueue(); });
+    if (entry.state === 'skipped') action('Answer anyway', function () { entry.auto = false; entry.state = 'waiting'; waiting.push(entry); renderEntry(entry); pumpQueue(); });
+    if (entry.state === 'done' || entry.state === 'error' || entry.state === 'skipped') action('Remove', function () {
+      entries = entries.filter(function (e) { return e !== entry; });
+      li.parentNode.removeChild(li);
+      saveHistory();
+      renderEmpty();
+    });
+  }
+
+  function renderAllEntries() {
+    var list = $('#entries');
+    list.textContent = '';
+    for (var i = entries.length - 1; i >= 0; i--) {
+      var li = document.createElement('li');
+      li.className = 'entry';
+      li.setAttribute('data-id', entries[i].id);
+      li.innerHTML = '<p class="q"><mark></mark></p><div class="a"></div><p class="meta"></p>';
+      list.insertBefore(li, list.firstChild);
+      renderEntry(entries[i]);
+    }
+    renderEmpty();
+  }
+
+  function renderEmpty() {
+    var needKey = !canAnswer();   // the Deepgram key is only needed for always-on listening
+    $('#setup').hidden = !needKey;
+    $('#empty').hidden = needKey || entries.length > 0;
+  }
+
+  function copyText(text, button) {
+    var done = function (ok) {
+      if (!button) return;
+      var old = button.textContent;
+      button.textContent = ok ? 'Copied' : 'Copy failed';
+      setTimeout(function () { button.textContent = old; }, 1500);
+    };
+    try { navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }
+  }
+
+  function words(chars) { return Math.round(chars / 6 / 100) * 100 || Math.round(chars / 6); }
+
+  function renderMaterial() {
+    var n = corpus.docs.length;
+    $('#matCount').textContent = n ? String(n) : '';
+    var summary = $('#matSummary');
+    var plan = contextPlan();
+    var addedCount = corpus.docs.filter(function (d) { return !d.builtin; }).length;
+    if (!n) summary.textContent = 'No lecture material yet. Load a course file, or add your own slides, notes and formula sheets.';
+    else {
+      summary.textContent = (n === 1 ? '1 file' : n + ' files') + ', about ' + words(corpus.chars).toLocaleString() + ' words. ' +
+        (plan === 'full' ? 'All of it is sent with every question.' : 'Each question is matched to the most relevant passages.') +
+        (addedCount && !corpus.persisted ? ' This browser would not save the files you added, so they will be gone when the page closes.' : '');
+    }
+    $('#courseTag').textContent = courseName() === DEFAULTS.course ? '' : courseName();
+    var hiddenNames = Array.isArray(settings.hiddenBuiltin) ? settings.hiddenBuiltin : [];
+    $('#restoreBuiltin').hidden = !corpus.builtinDocs.some(function (d) { return hiddenNames.indexOf(d.name) >= 0; });
+    $('#removePack').hidden = corpus.packSource !== 'loaded';
+    $('#setupMaterial').textContent = n ? (n === 1 ? '1 file loaded.' : n + ' files loaded.') :
+      'Nothing loaded yet. Answers come from general statistics knowledge until you load a course file or add your own slides.';
+    var list = $('#docs');
+    list.textContent = '';
+    corpus.docs.forEach(function (d) {
+      var li = document.createElement('li');
+      var left = document.createElement('div');
+      var name = document.createElement('div'); name.className = 'name'; name.textContent = d.name;
+      var info = document.createElement('div'); info.className = 'info';
+      var unitOne = d.unit === 'slide' ? 'slide' : d.unit === 'p.' ? 'page' : 'part';
+      var unitWord = unitOne + 's';
+      info.textContent = d.total + ' ' + (d.total === 1 ? unitOne : unitWord) + ', about ' + words(d.chars).toLocaleString() + ' words';
+      if (d.role === 'guide') info.textContent = 'Topic notes written by Claude from the lectures, ' + d.total + ' entries';
+      else if (d.compiled) info.textContent = 'Formulas restated by Claude from the lectures, ' + d.total + ' sections';
+      else if (d.builtin) info.textContent += corpus.packSource === 'loaded' ? ', from the course file' : ', built in';
+      left.appendChild(name); left.appendChild(info);
+      if (!d.builtin && d.unit !== 'part' && d.total > 0 && d.withText < d.total) {
+        var warn = document.createElement('div'); warn.className = 'warn';
+        warn.textContent = d.withText === 0 ? 'No readable text. This file is probably scanned or all images.' :
+          (d.total - d.withText) + ' of ' + d.total + ' ' + unitWord + ' had no readable text.';
+        left.appendChild(warn);
+      }
+      var btn = document.createElement('button');
+      btn.type = 'button'; btn.textContent = 'Remove';
+      btn.addEventListener('click', function () {
+        if (d.builtin) {
+          if (!Array.isArray(settings.hiddenBuiltin)) settings.hiddenBuiltin = [];
+          settings.hiddenBuiltin.push(d.name);
+          saveSettings();
+        } else {
+          corpus.userDocs = corpus.userDocs.filter(function (x) { return x !== d; });
+          DB.remove(d.id).catch(noop);
+        }
+        rebuildCorpus();
+      });
+      li.appendChild(left); li.appendChild(btn);
+      list.appendChild(li);
+    });
+  }
+
+  function renderTranscript() {
+    var list = $('#lines');
+    if ($('#sheet-transcript').hidden) return;
+    list.textContent = '';
+    $('#trEmpty').hidden = transcript.length > 0;
+    for (var i = transcript.length - 1; i >= 0; i--) {
+      (function (u) {
+        var li = document.createElement('li');
+        li.setAttribute('data-q', u.q ? 'true' : 'false');
+        var left = document.createElement('div');
+        var when = document.createElement('div'); when.className = 'when'; when.textContent = timeLabel(u.t) + (u.q ? ', answered' : '');
+        var text = document.createElement('div'); text.className = 'text'; text.textContent = u.text;
+        left.appendChild(when); left.appendChild(text);
+        var btn = document.createElement('button');
+        btn.type = 'button'; btn.textContent = 'Answer this';
+        btn.addEventListener('click', function () { u.q = true; ask({ utterance: u.text, auto: false, t: u.t }); closeSheets(); });
+        li.appendChild(left); li.appendChild(btn);
+        list.appendChild(li);
+      })(transcript[i]);
+    }
+  }
+
+  /* ---------- Banner and sheets ---------- */
+
+  var bannerHandler = null;
+  function showBanner(text, actionLabel, handler) {
+    $('#bannerText').textContent = text;
+    var action = $('#bannerAction');
+    bannerHandler = handler || null;
+    action.hidden = !actionLabel;
+    action.textContent = actionLabel || '';
+    $('#banner').hidden = false;
+  }
+  function hideBanner() { $('#banner').hidden = true; bannerHandler = null; }
+  $('#bannerAction').addEventListener('click', function () { var h = bannerHandler; if (h) h(); });
+  $('#bannerClose').addEventListener('click', hideBanner);
+
+  var lastFocus = null;
+  function openSheet(name) {
+    closeSheets(true);
+    var sheet = $('#sheet-' + name);
+    if (!sheet) return;
+    lastFocus = document.activeElement;
+    sheet.hidden = false;
+    if (name === 'transcript') renderTranscript();
+    if (name === 'settings') fillSettingsForm();
+    var close = $('.close', sheet);
+    if (close) close.focus();
+  }
+  function closeSheets(keepFocus) {
+    $$('.sheet').forEach(function (s) { s.hidden = true; });
+    if (!keepFocus && lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) { /* element is gone */ } }
+  }
+  $$('[data-sheet]').forEach(function (b) { b.addEventListener('click', function () { openSheet(b.getAttribute('data-sheet')); }); });
+  $$('.sheet .close').forEach(function (b) { b.addEventListener('click', function () { closeSheets(); }); });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') closeSheets(); });
+
+  /* ---------- Settings form ---------- */
+
+  function fillSettingsForm() {
+    $('#setDeepgram').value = settings.deepgramKey;
+    $('#setAnthropic').value = settings.anthropicKey;
+    $('#setPass').value = settings.passcode;
+    $('#setCourse').value = settings.course;
+    $('#setModel').value = settings.model;
+    $('#setStyle').value = settings.style;
+    $('#setContext').value = settings.contextMode;
+    $('#setSensitivity').value = settings.sensitivity;
+    $('#setPause').value = String(settings.pauseMs);
+    $('#setVeto').checked = !!settings.veto;
+    $('#setAutoSend').checked = !!settings.autoSend;
+    $('#setSay').checked = !!settings.saySymbols;
+    $('#setKeyterms').value = settings.keyterms;
+    $('#settingsSaved').textContent = '';
+  }
+
+  var FIELDS = [
+    ['#setDeepgram', 'deepgramKey', 'trim'], ['#setAnthropic', 'anthropicKey', 'trim'], ['#setCourse', 'course', 'trim'],
+    ['#setModel', 'model'], ['#setStyle', 'style'], ['#setContext', 'contextMode'], ['#setSensitivity', 'sensitivity'],
+    ['#setPause', 'pauseMs', 'number'], ['#setVeto', 'veto', 'check'], ['#setAutoSend', 'autoSend', 'check'], ['#setSay', 'saySymbols', 'check'], ['#setKeyterms', 'keyterms']
+  ];
+  FIELDS.forEach(function (f) {
+    var el = $(f[0]);
+    el.addEventListener('change', function () {
+      var v = f[2] === 'check' ? el.checked : el.value;
+      if (f[2] === 'trim') v = String(v).trim();
+      if (f[2] === 'number') v = +v || DEFAULTS[f[1]];
+      settings[f[1]] = v;
+      saveSettings();
+      $('#settingsSaved').textContent = 'Saved.';
+      renderEmpty();
+      renderMaterial();
+    });
+  });
+  $('#showKeys').addEventListener('change', function () {
+    var type = this.checked ? 'text' : 'password';
+    $('#setDeepgram').type = type; $('#setAnthropic').type = type; $('#setPass').type = type;
+  });
+  $('#forgetKeys').addEventListener('click', function () {
+    if (L.active) stopListening();
+    settings.deepgramKey = ''; settings.anthropicKey = ''; settings.passcode = '';
+    saveSettings(); fillSettingsForm(); renderEmpty();
+    $('#settingsSaved').textContent = 'Keys forgotten.';
+  });
+  $('#clearHistory').addEventListener('click', function () {
+    entries = entries.filter(function (e) { return e.state !== 'done' && e.state !== 'skipped' && e.state !== 'error'; });
+    saveHistory(); renderAllEntries();
+    $('#settingsSaved').textContent = 'Answers cleared.';
+  });
+
+  // The passcode is checked with the class server before it is kept, so a typo is caught at once.
+  function checkPasscode(value) {
+    return fetch(shared.url + '/v1/check', { method: 'POST', headers: { 'x-earshot-pass': encodeURIComponent(value) } }).then(function (res) {
+      if (res.ok) return 'ok';
+      return res.status === 401 ? 'wrong' : 'down';
+    }, function () { return 'down'; });
+  }
+
+  $('#setupSave').addEventListener('click', function () {
+    if (shared.url) {
+      var pass = $('#setupPass').value.trim();
+      if (!pass) { showBanner('Type the class passcode.'); return; }
+      var button = this;
+      button.disabled = true;
+      checkPasscode(pass).then(function (result) {
+        button.disabled = false;
+        if (result === 'wrong') { showBanner('That passcode was not accepted. Check it with whoever shared this page.'); return; }
+        settings.passcode = pass;
+        saveSettings(); fillSettingsForm();
+        $('#setupPass').value = '';
+        renderEmpty();
+        if (result === 'down') showBanner('The passcode is saved, but the class server could not be reached to check it.');
+        else hideBanner();
+      });
+      return;
+    }
+    var d = $('#setupDeepgram').value.trim(), a = $('#setupAnthropic').value.trim();
+    if (d) settings.deepgramKey = d;
+    if (a) settings.anthropicKey = a;
+    saveSettings();
+    $('#setupDeepgram').value = ''; $('#setupAnthropic').value = '';
+    renderEmpty();
+    if (!settings.anthropicKey) showBanner('Paste an Anthropic key to get answers.');
+    else hideBanner();
+  });
+  $('#setPass').addEventListener('change', function () {
+    settings.passcode = this.value.trim();
+    saveSettings(); renderEmpty();
+    $('#settingsSaved').textContent = 'Saved.';
+  });
+
+  $('#noticeAccept').addEventListener('click', function () {
+    settings.listenAck = true;
+    saveSettings();
+    closeSheets();
+    startListening();   // still inside the tap, which iOS needs before it opens the microphone
+  });
+  $('#noticeDecline').addEventListener('click', function () { closeSheets(); });
+
+  /* ---------- Controls ---------- */
+
+  $('#toggle').addEventListener('click', function () { if (L.active) stopListening(); else startListening(); });
+
+  // Dictation keyboards such as Wispr Flow insert a whole sentence at once. When that happens the question
+  // is sent after a short pause, so dictating is enough. Typing letter by letter or pasting never auto-sends.
+  var dictation = { prev: '', timer: 0 };
+
+  function cancelAutoSend() {
+    if (dictation.timer) { clearTimeout(dictation.timer); dictation.timer = 0; }
+    $('#askButton').textContent = 'Ask';
+  }
+
+  function submitQuestion() {
+    cancelAutoSend();
+    var input = $('#askInput');
+    var text = input.value.trim();
+    if (!text) return;
+    if (ask({ utterance: text, auto: false })) { input.value = ''; dictation.prev = ''; }
+  }
+
+  $('#askForm').addEventListener('submit', function (ev) { ev.preventDefault(); submitQuestion(); });
+
+  $('#askInput').addEventListener('input', function (ev) {
+    var value = this.value;
+    var prev = dictation.prev;
+    dictation.prev = value;
+    var inserted = value.indexOf(prev) === 0 ? value.slice(prev.length) : value;
+    var kind = ev.inputType || '';
+    var burst = inserted.trim().split(/\s+/).filter(Boolean).length >= 3;
+    var pasted = kind === 'insertFromPaste' || kind === 'insertFromDrop' || kind === 'insertFromYank';
+    if (!settings.autoSend || !burst || pasted || !value.trim()) { cancelAutoSend(); return; }
+    cancelAutoSend();
+    $('#askButton').textContent = 'Sending';
+    dictation.timer = setTimeout(submitQuestion, 900);
+  });
+
+  $('#answerLast').addEventListener('click', function () {
+    var live = (pendingText() + ' ' + utter.interim).trim();
+    if (live) {
+      // Answer what is being said right now without waiting for the pause.
+      if (utter.interim) { utter.parts.push(utter.interim); utter.interim = ''; }
+      var u = commitUtterance(false);
+      if (u) { u.q = true; ask({ utterance: u.text, auto: false, t: u.t }); }
+      return;
+    }
+    var last = transcript[transcript.length - 1];
+    if (!last) return;
+    var text = last.text;
+    var prev = transcript[transcript.length - 2];
+    if (prev && last.t - prev.t < 8000 && text.split(/\s+/).length < 5) text = prev.text + ' ' + text;
+    last.q = true;
+    ask({ utterance: text, auto: false, t: last.t });
+  });
+
+  $('#removePack').addEventListener('click', function () {
+    corpus.builtinDocs = []; corpus.packSource = ''; corpus.course = '';
+    settings.hiddenBuiltin = [];
+    saveSettings();
+    DB.remove(PACK_ID).catch(noop);
+    rebuildCorpus();
+    $('#matProgress').hidden = false;
+    $('#matProgress').textContent = 'Course file removed from this device.';
+  });
+  $('#fileInput').addEventListener('change', function () {
+    var input = this;
+    if (!input.files || !input.files.length) return;
+    ingestFiles(input.files).then(function () { input.value = ''; });
+  });
+  $('#pasteAdd').addEventListener('click', function () {
+    var text = $('#pasteText').value;
+    if (!text.trim()) return;
+    var name = $('#pasteName').value.trim() || 'Pasted notes';
+    var pages = C.pseudoPages(text, 1300);
+    addDocument(name, { pages: pages, unit: 'part', total: pages.length }).then(function () {
+      $('#pasteText').value = ''; $('#pasteName').value = '';
+      var p = $('#matProgress'); p.hidden = false; p.textContent = 'Added ' + name + '.';
+    });
+  });
+
+  $('#trCopy').addEventListener('click', function () {
+    copyText(transcript.map(function (u) { return timeLabel(u.t) + '  ' + u.text; }).join('\n'), this);
+  });
+  $('#trClear').addEventListener('click', function () { transcript = []; renderTranscript(); $('#answerLast').disabled = true; });
+
+  window.addEventListener('pagehide', function () { if (L.active) stopListening(); });
+
+  /* ---------- Start-up ---------- */
+
+  setStatus('idle');
+  renderToggle();
+  renderAllEntries();
+  renderMaterial();
+  renderLive();
+  DB.all().then(function (docs) {
+    corpus.userDocs = (docs || []).filter(function (d) { return d && d.name && Array.isArray(d.chunks); });
+    rebuildCorpus();
+    return (docs || []).filter(function (d) { return d && d.id === PACK_ID; })[0] || null;
+  }).catch(function () { corpus.persisted = false; renderMaterial(); return null; }).then(loadBuiltinMaterial);
+  loadConfig();
+
+  $('#restoreBuiltin').addEventListener('click', function () {
+    settings.hiddenBuiltin = [];
+    saveSettings();
+    rebuildCorpus();
+  });
+
+  function enterHosted() {
+    host.claude = true;
+    document.documentElement.setAttribute('data-host', 'claude');
+    var tierLabels = { 'claude-haiku-5-5': 'Fastest: starts answering at once', 'claude-sonnet-5-5': 'Balanced: thinks first, so slower', 'claude-opus-5-5': 'Most capable: slowest' };
+    $$('#setModel option').forEach(function (o) { if (tierLabels[o.value]) o.textContent = tierLabels[o.value]; });
+    host.ready = Promise.resolve().then(function () { return window.claude.use('sample'); }).then(function (fn) {
+      host.sample = typeof fn === 'function' ? fn : null;
+    }, function () { host.sample = null; }).then(function () {
+      if (!host.sample) showBanner('This view cannot reach Claude, so questions will not be answered here. Open the page inside the Claude app or on claude.ai.');
+    });
+    hideBanner();
+    renderEmpty();
+    rebuildCorpus();
+  }
+  if (host.claude) enterHosted();
+  else {
+    // The viewer's runtime normally exists before this script runs; allow for it arriving a moment later.
+    var looks = 0;
+    var looking = setInterval(function () {
+      if (claudePresent()) { clearInterval(looking); enterHosted(); }
+      else if (++looks >= 30) clearInterval(looking);
+    }, 100);
+  }
+
+  // Read-only hooks for automated tests.
+  window.__earshot = {
+    state: function () {
+      return { listening: L.active, status: statusState(), entries: entries.map(function (e) { return { q: e.q, a: e.a, state: e.state, auto: e.auto, error: e.error || null }; }),
+        transcript: transcript.slice(), docs: corpus.docs.map(function (d) { return { name: d.name, chunks: d.chunks.length, chars: d.chars, total: d.total, withText: d.withText, unit: d.unit }; }),
+        plan: contextPlan(), chars: corpus.chars, course: courseName(), style: settings.style, shared: shared.url, pack: corpus.packSource || '',
+        passcodeSet: !!settings.passcode, listenAck: !!settings.listenAck, hosted: host.claude, hostReady: !!host.sample,
+        sources: entries.map(function (e) { return e.sources || []; }) };
+    }
+  };
+})();
+
+</script>
+</body>
+</html>
