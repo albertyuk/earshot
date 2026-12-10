@@ -36,7 +36,6 @@ The site needs a small server that holds two API keys, so that classmates only n
    | `DEEPGRAM_KEY` | Secret | your Deepgram key |
    | `PASSCODE` | Secret | the passcode you will give your class |
    | `ALLOWED_ORIGIN` | Text | the address of your site, for example `https://yourname.github.io` |
-   | `MATERIAL_KEY` | Secret | optional: the key that opens `course.bin` |
 
 5. Open `https://<your-worker-address>/health`. It should show `{"service":"earshot","ready":true}`.
 6. Put the Worker's address in `config.json`: `{ "proxy": "https://<your-worker-address>" }`.
@@ -48,6 +47,16 @@ With no `proxy` in `config.json`, the site still works: it asks each person for 
 
 ## The course file
 
-A course file is a JSON list: one `meta` record naming the course, then one `doc` record per lecture with its pages as text. To publish one with the site, encrypt it with AES-256-GCM under a random 32-byte key and save it as `course.bin` (the bytes `ESC1`, a 12-byte nonce, then the ciphertext), name it in `config.json` as `"course": { "file": "course.bin", "version": "..." }`, and set the key, base64url-encoded, as the `MATERIAL_KEY` secret. Never commit the key or the unencrypted file.
+A course file is a JSON list: one `meta` record naming the course, then one `doc` record per lecture with its pages as text.
+
+To publish one with the site so that it loads by itself after the passcode:
+
+```
+node tools/seal-course.mjs "My course file.json"
+```
+
+That writes `course.bin` and names it in `config.json`; commit both. `course.bin` is the course encrypted with AES-256-GCM under a one-off key, and that key is locked with the class server's public key. Only the class server can unlock it, and it does so only for someone who sends the passcode. Never commit the course file itself.
+
+The class server works its key out from its two API keys. If you change either API key, run the command again, or new phones will not be able to open the course. Changing the passcode needs nothing.
 
 Without a published course, people can load a course file by hand or add their own PDF, PowerPoint, Word or text files in the app; those are read on the phone and never uploaded. Check your course's rules before sharing its materials with anyone.
