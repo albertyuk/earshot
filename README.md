@@ -4,14 +4,13 @@ Ask a statistics question out loud and get a short answer drawn from your own le
 
 It is a study tool. It is not for exams, quizzes, or anything else where you are graded on what you know.
 
-No lecture material is stored in this repository or on the site. Each person loads a course file onto their own phone.
+The lecture material is here only as an encrypted file, `course.bin`. It cannot be read without a key, and the class server gives that key only to people who enter the passcode.
 
 ## Use it
 
 1. Open **https://albertyuk.github.io/earshot/** on your phone (Safari on iPhone, Chrome on Android).
-2. Type the class passcode.
-3. Tap **Load the course file** and choose the file you were sent. It is saved on your phone only.
-4. Dictate or type a question, or tap **Start listening**.
+2. Type the class passcode. The course lectures load by themselves and are saved on your phone.
+3. Dictate or type a question, or tap **Start listening**.
 
 To keep it on your home screen: Share, then **Add to Home Screen**.
 
@@ -19,7 +18,7 @@ To keep it on your home screen: Share, then **Add to Home Screen**.
 
 - **It listens only while the page is open and the screen is on.** A phone browser stops the microphone when you lock the phone or switch apps.
 - **Tell the people around you before you start listening.** Recording people who do not know about it is against the law in Massachusetts and several other places, and many courses do not allow a class to be recorded without permission.
-- **Where your words go.** Microphone audio goes through the class server to Deepgram, which turns it into text. Each question, with the few lecture passages that match it, goes through the class server to Anthropic, which writes the answer. The class server stores nothing. The passcode, the course file, and your past answers stay on your phone.
+- **Where your words go.** Microphone audio goes through the class server to Deepgram, which turns it into text. Each question, with the few lecture passages that match it, goes through the class server to Anthropic, which writes the answer. The class server stores nothing. The passcode, the lectures once loaded, and your past answers stay on your phone.
 - **Someone is paying.** Every minute of listening and every answer is billed to whoever runs the class server. Stop listening when you are done.
 
 ## Run it for your own class
@@ -37,6 +36,7 @@ The site needs a small server that holds two API keys, so that classmates only n
    | `DEEPGRAM_KEY` | Secret | your Deepgram key |
    | `PASSCODE` | Secret | the passcode you will give your class |
    | `ALLOWED_ORIGIN` | Text | the address of your site, for example `https://yourname.github.io` |
+   | `MATERIAL_KEY` | Secret | optional: the key that opens `course.bin` |
 
 5. Open `https://<your-worker-address>/health`. It should show `{"service":"earshot","ready":true}`.
 6. Put the Worker's address in `config.json`: `{ "proxy": "https://<your-worker-address>" }`.
@@ -46,6 +46,8 @@ To cut everyone off, change `PASSCODE`. Anyone who has the passcode can spend yo
 
 With no `proxy` in `config.json`, the site still works: it asks each person for their own Anthropic and Deepgram keys, which stay on their device.
 
-## Making a course file
+## The course file
 
-A course file is a JSON list: one `meta` record naming the course, then one `doc` record per lecture with its pages as text. Without one, people can still add their own PDF, PowerPoint, Word or text files in the app; those are read on the phone and never uploaded. Check your course's rules before sharing its materials with anyone.
+A course file is a JSON list: one `meta` record naming the course, then one `doc` record per lecture with its pages as text. To publish one with the site, encrypt it with AES-256-GCM under a random 32-byte key and save it as `course.bin` (the bytes `ESC1`, a 12-byte nonce, then the ciphertext), name it in `config.json` as `"course": { "file": "course.bin", "version": "..." }`, and set the key, base64url-encoded, as the `MATERIAL_KEY` secret. Never commit the key or the unencrypted file.
+
+Without a published course, people can load a course file by hand or add their own PDF, PowerPoint, Word or text files in the app; those are read on the phone and never uploaded. Check your course's rules before sharing its materials with anyone.

@@ -241,6 +241,11 @@ html[data-keys="shared"] .model-choice { display: none; }
 ul.plain { margin: 12px 0; padding-left: 1.2em; }
 ul.plain li { margin: 8px 0; }
 
+/* The class publishes its course with the site: it loads by itself, so the manual "course file" wording is hidden. */
+.auto-course { display: none; }
+html[data-course="auto"] .auto-course { display: revert; }
+html[data-course="auto"] .manual-course { display: none; }
+
 </style>
 </head>
 <body>
@@ -296,7 +301,7 @@ ul.plain li { margin: 8px 0; }
       <li>
         <span class="steplabel">Lecture material</span>
         <p class="hint" id="setupMaterial">Nothing loaded yet. Answers will come from general statistics knowledge until you add slides or notes.</p>
-        <button type="button" data-sheet="material"><span class="own-keys-only">Add lecture files</span><span class="shared-only">Load the course file</span></button>
+        <button type="button" data-sheet="material"><span class="own-keys-only">Add lecture files</span><span class="shared-only"><span class="manual-course">Load the course file</span><span class="auto-course">Add your own files</span></span></button>
       </li>
     </ol>
     <button type="button" class="primary" id="setupSave"><span class="own-keys-only">Save keys</span><span class="shared-only">Save passcode</span></button>
@@ -1404,7 +1409,7 @@ ul.plain li { margin: 8px 0; }
 
   var DEFAULTS = {
     deepgramKey: '', anthropicKey: '', course: 'Statistics', model: 'claude-haiku-5-5', style: 'reason', rev: 0, saySymbols: true,
-    sensitivity: 'balanced', pauseMs: 900, veto: true, keyterms: C.DEFAULT_KEYTERMS.join(', '), contextMode: 'auto', autoSend: true, hiddenBuiltin: [], passcode: '', listenAck: false
+    sensitivity: 'balanced', pauseMs: 900, veto: true, keyterms: C.DEFAULT_KEYTERMS.join(', '), contextMode: 'auto', autoSend: true, hiddenBuiltin: [], passcode: '', listenAck: false, packVersion: ''
   };
 
   /* ---------- Persistent state ---------- */
@@ -1438,7 +1443,7 @@ ul.plain li { margin: 8px 0; }
 
   // A class server (server/worker.js) can hold the two API keys. The page then asks for a passcode instead of keys.
   // Its address comes from config.json beside the page: { "proxy": "https://..." }.
-  var shared = { url: '' };
+  var shared = { url: '', course: null };
   var SHARED_MODEL = 'claude-haiku-5-5';
   function canAnswer() { return host.claude || (shared.url ? !!settings.passcode : !!settings.anthropicKey); }
   function canListen() { return shared.url ? !!settings.passcode : !!settings.deepgramKey; }
@@ -1454,7 +1459,62 @@ ul.plain li { margin: 8px 0; }
       if (!cfg || typeof cfg.proxy !== 'string' || !/^(https:\/\/[^\s\/]+|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)(\/|$)/.test(cfg.proxy)) return;
       shared.url = cfg.proxy.replace(/\/+$/, '');
       document.documentElement.setAttribute('data-keys', 'shared');
+      // The class's course material can sit beside the page as an encrypted file; the class server gives its key
+      // to people who have the passcode. { "course": { "file": "course.bin", "version": "..." } }
+      var c = cfg.course;
+      if (c && typeof c.file === 'string' && /^[\w.-]+$/.test(c.file) && typeof c.version === 'string' && c.version) {
+        shared.course = { file: c.file, version: c.version };
+        document.documentElement.setAttribute('data-course', 'auto');
+      }
     }).catch(noop).then(function () { fillSettingsForm(); renderEmpty(); rebuildCorpus(); });
+  }
+
+  // Encrypted course file: the bytes "ESC1", a 12-byte nonce, then AES-256-GCM ciphertext of the course JSON.
+  function b64urlBytes(text) {
+    var bin = atob(String(text).replace(/-/g, '+').replace(/_/g, '/'));
+    var out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function decryptCourse(buffer, keyText) {
+    var bytes = new Uint8Array(buffer);
+    if (bytes.length < 32 || bytes[0] !== 69 || bytes[1] !== 83 || bytes[2] !== 67 || bytes[3] !== 49) return Promise.reject(new Error('format'));
+    return crypto.subtle.importKey('raw', b64urlBytes(keyText), { name: 'AES-GCM' }, false, ['decrypt']).then(function (key) {
+      return crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes.slice(4, 16) }, key, bytes.slice(16));
+    }).then(function (plain) { return JSON.parse(new TextDecoder().decode(plain)); });
+  }
+
+  // Loads the class's course once the passcode is known, and again only when a newer version is published.
+  var courseSync = { busy: false, state: '' };
+  function syncCourse() {
+    if (!shared.url || !shared.course || !settings.passcode || courseSync.busy || host.claude) return Promise.resolve();
+    if (corpus.packSource === 'bundled') return Promise.resolve();
+    if (corpus.packSource === 'loaded' && (settings.packVersion === shared.course.version || !settings.packVersion)) return Promise.resolve();
+    courseSync.busy = true; courseSync.state = 'loading';
+    renderMaterial();
+    var fail = function (why) {
+      courseSync.state = 'failed';
+      showBanner('The course lectures could not be loaded: ' + why + ' You can still ask questions; answers will come from general statistics knowledge.');
+    };
+    return Promise.all([
+      fetch(shared.course.file + '?v=' + encodeURIComponent(shared.course.version)).then(function (res) { if (!res.ok) throw new Error('file'); return res.arrayBuffer(); }),
+      fetch(shared.url + '/v1/course-key', { method: 'POST', headers: sharedHeaders() }).then(function (res) {
+        if (!res.ok) throw new ApiError(res.status, 'key refused');
+        return res.json();
+      })
+    ]).then(function (got) {
+      return decryptCourse(got[0], got[1].key).catch(function () { throw new Error('key'); });
+    }).then(function (records) {
+      if (!isPack(records)) throw new Error('key');
+      settings.packVersion = shared.course.version;
+      courseSync.state = 'loaded';
+      return importPack(records);
+    }).catch(function (e) {
+      if (e instanceof ApiError && e.status === 401) fail('the passcode was not accepted.');
+      else if (e instanceof ApiError && e.status === 404) fail('the class server has no key for them yet. Tell whoever runs this page.');
+      else if (e && e.message === 'key') fail('the class server\'s key does not open them. Tell whoever runs this page.');
+      else fail('the download did not finish. Reload the page to try again.');
+    }).then(function () { courseSync.busy = false; renderMaterial(); });
   }
 
   function courseName() {
@@ -2554,7 +2614,9 @@ ul.plain li { margin: 8px 0; }
     var summary = $('#matSummary');
     var plan = contextPlan();
     var addedCount = corpus.docs.filter(function (d) { return !d.builtin; }).length;
-    if (!n) summary.textContent = 'No lecture material yet. Load a course file, or add your own slides, notes and formula sheets.';
+    if (!n && courseSync.state === 'loading') summary.textContent = 'Loading the course lectures...';
+    else if (!n && shared.course) summary.textContent = settings.passcode ? 'The course lectures are not loaded. Reload the page to try again, or add your own files.' : 'The course lectures load by themselves once the passcode is saved.';
+    else if (!n) summary.textContent = 'No lecture material yet. Load a course file, or add your own slides, notes and formula sheets.';
     else {
       summary.textContent = (n === 1 ? '1 file' : n + ' files') + ', about ' + words(corpus.chars).toLocaleString() + ' words. ' +
         (plan === 'full' ? 'All of it is sent with every question.' : 'Each question is matched to the most relevant passages.') +
@@ -2563,8 +2625,10 @@ ul.plain li { margin: 8px 0; }
     $('#courseTag').textContent = courseName() === DEFAULTS.course ? '' : courseName();
     var hiddenNames = Array.isArray(settings.hiddenBuiltin) ? settings.hiddenBuiltin : [];
     $('#restoreBuiltin').hidden = !corpus.builtinDocs.some(function (d) { return hiddenNames.indexOf(d.name) >= 0; });
-    $('#removePack').hidden = corpus.packSource !== 'loaded';
+    var classCourse = !!(shared.course && settings.packVersion);   // came from the class, and comes back by itself
+    $('#removePack').hidden = corpus.packSource !== 'loaded' || classCourse;
     $('#setupMaterial').textContent = n ? (n === 1 ? '1 file loaded.' : n + ' files loaded.') :
+      shared.course ? 'The course lectures load by themselves once the passcode is saved.' :
       'Nothing loaded yet. Answers come from general statistics knowledge until you load a course file or add your own slides.';
     var list = $('#docs');
     list.textContent = '';
@@ -2578,7 +2642,7 @@ ul.plain li { margin: 8px 0; }
       info.textContent = d.total + ' ' + (d.total === 1 ? unitOne : unitWord) + ', about ' + words(d.chars).toLocaleString() + ' words';
       if (d.role === 'guide') info.textContent = 'Topic notes written by Claude from the lectures, ' + d.total + ' entries';
       else if (d.compiled) info.textContent = 'Formulas restated by Claude from the lectures, ' + d.total + ' sections';
-      else if (d.builtin) info.textContent += corpus.packSource === 'loaded' ? ', from the course file' : ', built in';
+      else if (d.builtin) info.textContent += corpus.packSource !== 'loaded' ? ', built in' : classCourse ? ', from the class course' : ', from the course file';
       left.appendChild(name); left.appendChild(info);
       if (!d.builtin && d.unit !== 'part' && d.total > 0 && d.withText < d.total) {
         var warn = document.createElement('div'); warn.className = 'warn';
@@ -2736,7 +2800,7 @@ ul.plain li { margin: 8px 0; }
         $('#setupPass').value = '';
         renderEmpty();
         if (result === 'down') showBanner('The passcode is saved, but the class server could not be reached to check it.');
-        else hideBanner();
+        else { hideBanner(); syncCourse(); }
       });
       return;
     }
@@ -2753,6 +2817,7 @@ ul.plain li { margin: 8px 0; }
     settings.passcode = this.value.trim();
     saveSettings(); renderEmpty();
     $('#settingsSaved').textContent = 'Saved.';
+    syncCourse();
   });
 
   $('#noticeAccept').addEventListener('click', function () {
@@ -2857,12 +2922,12 @@ ul.plain li { margin: 8px 0; }
   renderAllEntries();
   renderMaterial();
   renderLive();
-  DB.all().then(function (docs) {
+  var materialReady = DB.all().then(function (docs) {
     corpus.userDocs = (docs || []).filter(function (d) { return d && d.name && Array.isArray(d.chunks); });
     rebuildCorpus();
     return (docs || []).filter(function (d) { return d && d.id === PACK_ID; })[0] || null;
   }).catch(function () { corpus.persisted = false; renderMaterial(); return null; }).then(loadBuiltinMaterial);
-  loadConfig();
+  Promise.all([materialReady, loadConfig()]).then(syncCourse);
 
   $('#restoreBuiltin').addEventListener('click', function () {
     settings.hiddenBuiltin = [];
@@ -2900,7 +2965,7 @@ ul.plain li { margin: 8px 0; }
       return { listening: L.active, status: statusState(), entries: entries.map(function (e) { return { q: e.q, a: e.a, state: e.state, auto: e.auto, error: e.error || null }; }),
         transcript: transcript.slice(), docs: corpus.docs.map(function (d) { return { name: d.name, chunks: d.chunks.length, chars: d.chars, total: d.total, withText: d.withText, unit: d.unit }; }),
         plan: contextPlan(), chars: corpus.chars, course: courseName(), style: settings.style, shared: shared.url, pack: corpus.packSource || '',
-        passcodeSet: !!settings.passcode, listenAck: !!settings.listenAck, hosted: host.claude, hostReady: !!host.sample,
+        passcodeSet: !!settings.passcode, listenAck: !!settings.listenAck, courseAuto: !!shared.course, courseState: courseSync.state, packVersion: settings.packVersion, hosted: host.claude, hostReady: !!host.sample,
         sources: entries.map(function (e) { return e.sources || []; }) };
     }
   };

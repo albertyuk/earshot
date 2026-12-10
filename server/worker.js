@@ -3,6 +3,7 @@
 // It does these things and nothing else:
 //   POST /v1/check     is the passcode right?
 //   POST /v1/messages  forwards a question to Anthropic (only the models and sizes allowed below) and streams the answer back
+//   POST /v1/course-key  gives the key that opens the encrypted course file published with the site
 //   POST /v1/ticket    hands out a one-minute ticket for listening
 //   GET  /v1/listen    (WebSocket) forwards the microphone audio to Deepgram for transcription, given a valid ticket
 //
@@ -11,6 +12,7 @@
 //   DEEPGRAM_KEY    secret   your Deepgram API key
 //   PASSCODE        secret   the passcode you give your classmates (change it to cut everyone off)
 //   ALLOWED_ORIGIN  text     the address of the site, for example https://yourname.github.io  (several: separate with commas)
+//   MATERIAL_KEY    secret   optional; the key for the encrypted course file (course.bin) published with the site
 //   MODELS          text     optional; models people may use, comma separated. Default: claude-haiku-5-5
 
 const MAX_BODY_BYTES = 120000;      // a searched question is about 25 KB; this stops the whole-course mode and abuse
@@ -90,6 +92,13 @@ export default {
 
     if (url.pathname === '/v1/check') {
       return new Response(JSON.stringify({ ok: true }), { headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...cors } });
+    }
+
+    // The course material sits beside the site as an encrypted file. Its key is given only to people with the passcode.
+    if (url.pathname === '/v1/course-key') {
+      if (!env.MATERIAL_KEY) return fail(404, 'no_course', 'This class server has no course key.', cors);
+      return new Response(JSON.stringify({ key: String(env.MATERIAL_KEY).trim() }),
+        { headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...cors } });
     }
 
     if (url.pathname === '/v1/ticket') {
