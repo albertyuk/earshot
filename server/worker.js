@@ -13,8 +13,6 @@
 //   DEEPGRAM_KEY    secret   your Deepgram API key
 //   PASSCODE        secret   the passcode you give your classmates (change it to cut everyone off)
 //   ALLOWED_ORIGIN  text     the address of the site, for example https://yourname.github.io  (several: separate with commas)
-//   MATERIAL_KEY    secret   optional; any long random text. Sets this server's course-file key apart from the API keys,
-//                            so that changing an API key later does not lock the published course file
 //   MODELS          text     optional; models people may use, comma separated. Default: claude-haiku-5-5
 
 const MAX_BODY_BYTES = 120000;      // a searched question is about 25 KB; this stops the whole-course mode and abuse
@@ -49,11 +47,11 @@ const b64 = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').r
 function unb64(text) {
   try { return Uint8Array.from(atob(String(text).replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)); } catch (e) { return null; }
 }
-// This server's private key for course files. It is never stored: it is worked out from secrets the server already holds
-// (MATERIAL_KEY if set, otherwise the two API keys), so it stays the same for as long as those do.
+// This server's private key for course files. It is never stored: it is worked out from the two API keys, so it is as
+// hard to guess as they are and stays the same until one of them changes. After changing a key, lock the course file again.
 const P256_PKCS8 = Uint8Array.from('3041020100301306072a8648ce3d020106082a8648ce3d030107042730250201010420'.match(/../g), (h) => parseInt(h, 16));
 async function coursePrivateKey(env) {
-  const secret = env.MATERIAL_KEY ? String(env.MATERIAL_KEY) : env.ANTHROPIC_KEY + '\n' + env.DEEPGRAM_KEY;
+  const secret = env.ANTHROPIC_KEY + '\n' + env.DEEPGRAM_KEY;
   const mac = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   for (let n = 1; n <= 4; n++) {   // a 32-byte value is a valid key except with negligible odds; if not, take the next
     const d = new Uint8Array(await crypto.subtle.sign('HMAC', mac, new TextEncoder().encode('earshot course key ' + n)));
